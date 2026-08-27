@@ -93,3 +93,18 @@ func TestSearchTrack_RetriesOn429(t *testing.T) {
 	assert.Equal(t, "spotify:track:retry", uri)
 	assert.Equal(t, 2, attempts)
 }
+
+func TestPlaylistDestinationMatchTrackRelaxedRequiresUnambiguousMatch(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "2", r.URL.Query().Get("limit"))
+		_, _ = w.Write([]byte(`{"tracks":{"items":[{"uri":"spotify:track:one"},{"uri":"spotify:track:two"}]}}`))
+	}))
+	defer srv.Close()
+	withTestBase(t, srv)
+
+	dest := NewPlaylistDestination(http.DefaultClient, "user")
+	_, found, err := dest.MatchTrack(context.Background(), domain.Track{Title: "Song"}, domain.MatchModeRelaxed)
+
+	require.NoError(t, err)
+	assert.False(t, found)
+}

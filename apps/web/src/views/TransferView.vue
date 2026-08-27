@@ -1,98 +1,155 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import {
-  connectAppleMusic,
-  getAuthUrl,
-  getServiceSessionId,
-  getSpotifyTransferPlaylist,
-  listSpotifyTransferPlaylists,
-  transferSpotifyToAppleMusic,
-  type PlaylistResult,
+  confirmRecovered,
+  getProviderTransferPlaylist,
+  getTransferJob,
+  listProviderTransferPlaylists,
+  retryUnmatched,
+  serviceLabel,
+  startTransferJob,
+  type MusicService,
   type PlaylistSummary,
+  type RecoveredTrack,
+  type RetryPreview,
   type SourcePlaylist,
+  type TransferJob,
 } from '../api/client'
+import { useProviderConnections } from '../composables/useProviderConnections'
 
-const spotifySession = ref('')
-const appleSession = ref('')
+const providers = useProviderConnections()
+const sourceService = ref<MusicService>('spotify')
+const destinationService = computed<MusicService>(() =>
+  sourceService.value === 'spotify' ? 'apple_music' : 'spotify',
+)
 const playlists = ref<PlaylistSummary[]>([])
-const selectedId = ref('')
-const preview = ref<SourcePlaylist | null>(null)
-const result = ref<PlaylistResult | null>(null)
+const selected = ref<Record<string, boolean>>({})
+const previews = ref<Record<string, SourcePlaylist>>({})
+const job = ref<TransferJob | null>(null)
+const retryPreview = ref<RetryPreview | null>(null)
 const loading = ref(false)
 const error = ref('')
 
-const hasSpotify = computed(() => !!spotifySession.value)
-const hasApple = computed(() => !!appleSession.value)
-const canCopy = computed(() => hasSpotify.value && hasApple.value && !!selectedId.value && !!preview.value)
+const selectedIds = computed(() => playlists.value.filter((p) => selected.value[p.id]).map((p) => p.id))
+const canChoose = computed(() => providers.isConnected(sourceService.value))
+const canMove = computed(
+  () =>
+    selectedIds.value.length > 0 &&
+    providers.isConnected(sourceService.value) &&
+    providers.isConnected(destinationService.value),
+)
+const missingConnectionLabel = computed(() => {
+  const missing = providers.missingServices([sourceService.value, destinationService.value])
+  return missing.map(serviceLabel).join(' and ')
+})
+const jobResults = computed(() => job.value?.items.map((item) => item.result).filter((result) => result?.playlist_url) || [])
+const hasUnmatched = computed(() => jobResults.value.some((result) => result.unmatched_tracks.length > 0))
 
 onMounted(() => {
-  refreshSessions()
-  if (hasSpotify.value) loadPlaylists()
+  if (canChoose.value) loadPlaylists()
 })
 
-function refreshSessions() {
-  spotifySession.value = getServiceSessionId('spotify')
-  appleSession.value = getServiceSessionId('apple_music')
-}
-
-async function connectSpotify() {
-  error.value = ''
-  localStorage.setItem('gigtape_post_spotify_auth_path', '/transfer')
-  const { auth_url } = await getAuthUrl()
-  window.location.href = auth_url
-}
-
-async function connectApple() {
+async function connect(service: MusicService) {
   error.value = ''
   loading.value = true
   try {
-    await connectAppleMusic()
-    refreshSessions()
+    if (service === 'spotify') {
+      await providers.connectSpotify('/transfer')
+      return
+    }
+    await providers.connectApple()
+    if (canChoose.value) await loadPlaylists()
   } catch (e) {
     error.value = (e as Error).message
   } finally {
     loading.value = false
   }
+}
+
+async function swapDirection() {
+  sourceService.value = destinationService.value
+  selected.value = {}
+  previews.value = {}
+  job.value = null
+  retryPreview.value = null
+  if (canChoose.value) await loadPlaylists()
 }
 
 async function loadPlaylists() {
   error.value = ''
   loading.value = true
   try {
-    const res = await listSpotifyTransferPlaylists(spotifySession.value)
+    const res = await listProviderTransferPlaylists(sourceService.value)
     playlists.value = res.playlists
   } catch (e) {
+    playlists.value = []
     error.value = (e as Error).message
   } finally {
     loading.value = false
   }
 }
 
-async function selectPlaylist(id: string) {
-  selectedId.value = id
-  result.value = null
+async function togglePlaylist(id: string) {
+  selected.value = { ...selected.value, [id]: !selected.value[id] }
+  if (selected.value[id] && !previews.value[id]) {
+    try {
+      previews.value = {
+        ...previews.value,
+        [id]: await getProviderTransferPlaylist(sourceService.value, id),
+      }
+    } catch (e) {
+      error.value = (e as Error).message
+    }
+  }
+}
+
+function toggleAll() {
+  const allSelected = selectedIds.value.length === playlists.value.length
+  selected.value = allSelected
+    ? {}
+    : Object.fromEntries(playlists.value.map((playlist) => [playlist.id, true]))
+}
+
+async function moveSelected() {
+  if (!canMove.value) {
+    error.value = `Connect ${missingConnectionLabel.value} before moving playlists.`
+    return
+  }
   error.value = ''
   loading.value = true
+  retryPreview.value = null
   try {
-    preview.value = await getSpotifyTransferPlaylist(id, spotifySession.value)
+    job.value = await startTransferJob(sourceService.value, destinationService.value, selectedIds.value)
+    if (job.value.status === 'queued' || job.value.status === 'running') {
+      job.value = await getTransferJob(job.value.id)
+    }
   } catch (e) {
-    preview.value = null
     error.value = (e as Error).message
   } finally {
     loading.value = false
   }
 }
 
-async function copyPlaylist() {
-  if (!canCopy.value) return
-  error.value = ''
+async function retryMissing() {
+  if (!jobResults.value.length) return
   loading.value = true
+  error.value = ''
   try {
-    result.value = await transferSpotifyToAppleMusic(
-      selectedId.value,
-      spotifySession.value,
-      appleSession.value,
-    )
+    retryPreview.value = await retryUnmatched(jobResults.value)
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    loading.value = false
+  }
+}
+
+async function confirmRecoveredTracks() {
+  const recovered: RecoveredTrack[] = retryPreview.value?.recovered || []
+  if (!recovered.length) return
+  loading.value = true
+  error.value = ''
+  try {
+    retryPreview.value = await confirmRecovered(recovered)
   } catch (e) {
     error.value = (e as Error).message
   } finally {
@@ -103,67 +160,101 @@ async function copyPlaylist() {
 
 <template>
   <section>
-    <div class="gt-tape-title">Copy a playlist</div>
-    <p class="gt-sub gt-screen-sub">Spotify to Apple Music.</p>
+    <div class="gt-tape-title">Dub a playlist</div>
+    <p class="gt-sub gt-screen-sub">Copy playlists from one service to the other. Nothing gets deleted.</p>
 
     <div class="gt-transfer-grid">
-      <div class="gt-panel gt-transfer-panel">
-        <div class="gt-panel__label">SPOTIFY</div>
-        <p class="gt-panel__item">{{ hasSpotify ? 'Connected' : 'Connect Spotify to pick a source playlist.' }}</p>
-        <button v-if="!hasSpotify" class="gt-btn gt-btn--spotify gt-btn--block" type="button" @click="connectSpotify">
-          Connect Spotify
-        </button>
-      </div>
-
-      <div class="gt-panel gt-transfer-panel">
-        <div class="gt-panel__label">APPLE MUSIC</div>
-        <p class="gt-panel__item">{{ hasApple ? 'Connected' : 'Connect Apple Music to create the copy.' }}</p>
-        <button v-if="!hasApple" class="gt-btn gt-btn--apple gt-btn--block" type="button" :disabled="loading" @click="connectApple">
-          Connect Apple Music
-        </button>
-      </div>
+      <button
+        class="gt-panel gt-transfer-panel gt-transfer-choice"
+        type="button"
+        @click="connect(sourceService)"
+      >
+        <div class="gt-panel__label">FROM {{ serviceLabel(sourceService).toUpperCase() }}</div>
+        <p class="gt-panel__item">{{ providers.isConnected(sourceService) ? 'Connected' : 'Tap to connect source.' }}</p>
+      </button>
+      <button class="gt-swap-btn" type="button" @click="swapDirection">⇄</button>
+      <button
+        class="gt-panel gt-transfer-panel gt-transfer-choice"
+        type="button"
+        @click="connect(destinationService)"
+      >
+        <div class="gt-panel__label">TO {{ serviceLabel(destinationService).toUpperCase() }}</div>
+        <p class="gt-panel__item">{{ providers.isConnected(destinationService) ? 'Connected' : 'Tap to connect destination.' }}</p>
+      </button>
     </div>
 
     <p v-if="error" class="gt-panel gt-screen-message" role="alert">{{ error }}</p>
 
-    <div v-if="hasSpotify" class="gt-search-results">
-      <div class="gt-eyebrow">YOUR SPOTIFY PLAYLISTS</div>
-      <p v-if="!loading && playlists.length === 0" class="gt-empty-note">No Spotify playlists found.</p>
+    <section v-if="canChoose" class="gt-search-results">
+      <div class="gt-provider-strip__head">
+        <span>{{ selectedIds.length }} OF {{ playlists.length }} SELECTED</span>
+        <button class="gt-small-link" type="button" @click="toggleAll">
+          {{ selectedIds.length === playlists.length && playlists.length ? 'clear all' : 'select all' }}
+        </button>
+      </div>
+      <p v-if="!loading && playlists.length === 0" class="gt-empty-note">No playlists found.</p>
       <button
-        v-for="p in playlists"
-        :key="p.id"
+        v-for="playlist in playlists"
+        :key="playlist.id"
         type="button"
-        class="gt-result-card gt-result-card--spotify"
-        @click="selectPlaylist(p.id)"
+        class="gt-result-card"
+        :class="{ 'gt-result-card--active': selected[playlist.id] }"
+        @click="togglePlaylist(playlist.id)"
       >
         <span>
-          <span class="gt-result-card__name">{{ p.name }}</span>
-          <span class="gt-result-card__meta">{{ p.track_count }} songs</span>
+          <span class="gt-result-card__name">{{ playlist.name }}</span>
+          <span class="gt-result-card__meta">{{ playlist.track_count }} songs</span>
         </span>
-        <span class="gt-result-arrow">→</span>
-      </button>
-    </div>
-
-    <section v-if="preview" class="gt-panel gt-result-panel">
-      <div class="gt-panel__label">{{ preview.name }}</div>
-      <p v-if="preview.description" class="gt-panel__item">{{ preview.description }}</p>
-      <div v-for="(t, i) in preview.tracks" :key="`${t.title}-${i}`" class="gt-panel__item">
-        {{ i + 1 }}. {{ t.title }} — {{ t.artist_name }}
-      </div>
-      <button class="gt-btn gt-btn--apple gt-btn--block" type="button" :disabled="!canCopy || loading" @click="copyPlaylist">
-        Copy to Apple Music
+        <span class="gt-result-arrow">{{ selected[playlist.id] ? '✓' : '→' }}</span>
       </button>
     </section>
 
-    <section v-if="result" class="gt-panel gt-result-panel">
-      <div class="gt-panel__label">COPY COMPLETE</div>
-      <p class="gt-panel__item">{{ result.matched_tracks.length }} songs copied.</p>
-      <a class="gt-btn gt-btn--apple gt-result-open" :href="result.playlist_url" target="_blank" rel="noopener">
-        ▸ Open in Apple Music
-      </a>
-      <template v-if="result.unmatched_tracks.length">
-        <div class="gt-panel__label">COULDN'T FIND THESE ON APPLE MUSIC —</div>
-        <div v-for="(t, i) in result.unmatched_tracks" :key="i" class="gt-panel__item">· {{ t }}</div>
+    <section v-if="selectedIds.length" class="gt-panel gt-result-panel">
+      <div class="gt-panel__label">PREVIEW</div>
+      <div v-for="id in selectedIds" :key="id" class="gt-panel__item">
+        {{ previews[id]?.name || playlists.find((p) => p.id === id)?.name }} ·
+        {{ previews[id]?.tracks.length || playlists.find((p) => p.id === id)?.track_count || 0 }} songs
+      </div>
+      <button class="gt-btn gt-btn--block" type="button" :disabled="loading" @click="moveSelected">
+        {{ loading ? 'MOVING…' : `MOVE ${selectedIds.length} PLAYLIST${selectedIds.length === 1 ? '' : 'S'} →` }}
+      </button>
+    </section>
+
+    <section v-if="job" class="gt-panel gt-result-panel">
+      <div class="gt-panel__label">{{ job.status.toUpperCase() }} · {{ job.progress }}%</div>
+      <div v-for="item in job.items" :key="item.source_playlist_id" class="gt-job-row">
+        <span>{{ item.source_playlist_name || item.source_playlist_id }}</span>
+        <span>{{ item.status }} · {{ item.progress }}%</span>
+      </div>
+      <div v-for="item in job.items" :key="`${item.source_playlist_id}-result`" class="gt-panel__item">
+        <template v-if="item.result?.playlist_url">
+          {{ item.result.matched_tracks.length }} moved ·
+          <a :href="item.result.playlist_url" target="_blank" rel="noopener">open</a>
+        </template>
+        <template v-else-if="item.error">{{ item.error }}</template>
+      </div>
+      <button v-if="hasUnmatched" class="gt-btn gt-btn--block" type="button" :disabled="loading" @click="retryMissing">
+        RETRY UNMATCHED →
+      </button>
+    </section>
+
+    <section v-if="retryPreview" class="gt-panel gt-result-panel">
+      <div class="gt-panel__label">RECOVERED MATCHES</div>
+      <div v-for="track in retryPreview.recovered" :key="`${track.service}-${track.original_title}`" class="gt-panel__item">
+        {{ track.original_title }} → {{ track.track.title }}
+      </div>
+      <button
+        v-if="retryPreview.recovered.length"
+        class="gt-btn gt-btn--block"
+        type="button"
+        :disabled="loading"
+        @click="confirmRecoveredTracks"
+      >
+        ADD RECOVERED SONGS →
+      </button>
+      <template v-if="retryPreview.unresolved.length">
+        <div class="gt-panel__label">STILL UNRESOLVED</div>
+        <div v-for="title in retryPreview.unresolved" :key="title" class="gt-panel__item">· {{ title }}</div>
       </template>
     </section>
   </section>

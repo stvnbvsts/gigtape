@@ -1,22 +1,20 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { getSessionService, serviceLabel, toSpotifyAppURI, type FestivalResultEntry, type MusicService } from '../api/client'
+import { serviceLabel, toSpotifyAppURI, type ProviderPlaylistResult } from '../api/client'
 
-const results = ref<FestivalResultEntry[]>([])
+const results = ref<ProviderPlaylistResult[]>([])
 const eventName = ref('Festival mix')
 const mode = ref<'merged' | 'per_artist'>('merged')
-const service = ref<MusicService>('spotify')
 
 onMounted(() => {
   const raw = sessionStorage.getItem('gigtape_festival_results')
-  if (raw) results.value = JSON.parse(raw) as FestivalResultEntry[]
+  if (raw) results.value = JSON.parse(raw) as ProviderPlaylistResult[]
   const metaRaw = sessionStorage.getItem('gigtape_festival_result_meta')
   if (metaRaw) {
     const meta = JSON.parse(metaRaw) as { event_name?: string; mode?: 'merged' | 'per_artist' }
     eventName.value = meta.event_name || eventName.value
     mode.value = meta.mode || mode.value
   }
-  service.value = getSessionService()
 })
 
 const skipped = computed(() => {
@@ -31,9 +29,8 @@ const totalMatched = computed(() =>
   results.value.reduce((sum, r) => sum + (r.matched_tracks?.length || 0), 0),
 )
 const totalArtists = computed(() => new Set(results.value.flatMap((r) => r.matched_tracks.map((t) => t.artist_name))).size)
-const label = computed(() => serviceLabel(service.value))
 const mergedAppURI = computed(() =>
-  service.value === 'spotify' && results.value[0]?.playlist_url
+  results.value[0]?.service === 'spotify' && results.value[0]?.playlist_url
     ? toSpotifyAppURI(results.value[0].playlist_url)
     : null,
 )
@@ -71,7 +68,7 @@ const mergedAppURI = computed(() =>
           target="_blank"
           rel="noopener"
         >
-          ▸ Open in {{ label }}
+          ▸ Open in {{ serviceLabel(results[0].service) }}
         </a>
         <p v-else class="gt-panel gt-screen-message">Could not be created. {{ results[0].error || '' }}</p>
       </div>
@@ -83,7 +80,7 @@ const mergedAppURI = computed(() =>
           v-for="(r, i) in results"
           :key="i"
           class="gt-result-card"
-          :class="service === 'apple_music' ? 'gt-result-card--apple' : 'gt-result-card--spotify'"
+          :class="r.service === 'apple_music' ? 'gt-result-card--apple' : 'gt-result-card--spotify'"
           :href="r.playlist_url || '#'"
           target="_blank"
           rel="noopener"
@@ -93,14 +90,17 @@ const mergedAppURI = computed(() =>
             {{ r.matched_tracks[0]?.artist_name || `Playlist #${i + 1}` }}
           </span>
           <span class="gt-result-card__meta">{{ r.matched_tracks.length }} songs</span>
+          <span class="gt-result-card__meta">{{ serviceLabel(r.service) }}</span>
         </a>
       </div>
     </template>
 
     <div v-if="results.some((r) => r.unmatched_tracks.length)" class="gt-panel gt-result-panel">
-      <div class="gt-panel__label">COULDN'T FIND THESE ON {{ label.toUpperCase() }} —</div>
+      <div class="gt-panel__label">COULDN'T FIND THESE —</div>
       <template v-for="(r, i) in results" :key="i">
-        <div v-for="(t, j) in r.unmatched_tracks" :key="`${i}-${j}`" class="gt-panel__item">· {{ t }}</div>
+        <div v-for="(t, j) in r.unmatched_tracks" :key="`${i}-${j}`" class="gt-panel__item">
+          · {{ t }} · {{ serviceLabel(r.service) }}
+        </div>
       </template>
     </div>
 

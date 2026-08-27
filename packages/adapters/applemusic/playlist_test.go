@@ -156,3 +156,50 @@ func TestPlaylistDestinationCreatePlaylistUpstreamFailure(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "status 401")
 }
+
+func TestPlaylistDestinationAppendTracks(t *testing.T) {
+	mux := newMux()
+	mux.handle("POST /v1/me/library/playlists/pl-1/tracks", func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "Bearer developer", r.Header.Get("Authorization"))
+		assert.Equal(t, "user-token", r.Header.Get("Music-User-Token"))
+		var body struct {
+			Data []struct {
+				ID   string `json:"id"`
+				Type string `json:"type"`
+			} `json:"data"`
+		}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		require.Len(t, body.Data, 2)
+		assert.Equal(t, "song-1", body.Data[0].ID)
+		assert.Equal(t, "songs", body.Data[0].Type)
+		assert.Equal(t, "song-2", body.Data[1].ID)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	withTestBase(t, srv)
+
+	dest := NewPlaylistDestination(NewClient(http.DefaultClient, "developer", "user-token", "us"))
+	err := dest.AppendTracks(context.Background(), "pl-1", []domain.RecoveredTrack{
+		{ProviderID: "song-1"},
+		{ProviderID: "song-2"},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, mux.callCount("POST /v1/me/library/playlists/pl-1/tracks"))
+}
+
+func TestPlaylistDestinationMatchTrackRelaxedRequiresUnambiguousMatch(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "2", r.URL.Query().Get("limit"))
+		_, _ = w.Write([]byte(`{"results":{"songs":{"data":[{"id":"song-1"},{"id":"song-2"}]}}}`))
+	}))
+	defer srv.Close()
+	withTestBase(t, srv)
+
+	dest := NewPlaylistDestination(NewClient(http.DefaultClient, "developer", "user", "us"))
+	_, found, err := dest.MatchTrack(context.Background(), domain.Track{Title: "Song"}, domain.MatchModeRelaxed)
+
+	require.NoError(t, err)
+	assert.False(t, found)
+}

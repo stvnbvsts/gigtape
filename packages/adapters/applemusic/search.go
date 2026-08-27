@@ -41,10 +41,33 @@ func NewClient(httpClient *http.Client, developerToken, userToken, storefront st
 // a catalog song ID. The boolean return is false when no match is found.
 func SearchTrack(ctx context.Context, track domain.Track, client *Client) (string, bool, error) {
 	term := stringsTrimSpace(track.Title + " " + track.ArtistName)
+	return searchTrack(ctx, track, client, term, 1)
+}
+
+// MatchTrack finds an Apple Music song using strict or relaxed matching.
+func (d *PlaylistDestination) MatchTrack(ctx context.Context, track domain.Track, mode domain.MatchMode) (domain.MatchedTrack, bool, error) {
+	limit := 1
+	term := stringsTrimSpace(track.Title + " " + track.ArtistName)
+	if mode == domain.MatchModeRelaxed {
+		term = stringsTrimSpace(track.Title + " " + track.ArtistName)
+		limit = 2
+	}
+	id, found, err := searchTrack(ctx, track, d.client, term, limit)
+	if err != nil || !found {
+		return domain.MatchedTrack{}, found, err
+	}
+	return domain.MatchedTrack{
+		Track:      track,
+		ProviderID: id,
+		Service:    domain.MusicServiceAppleMusic,
+	}, true, nil
+}
+
+func searchTrack(ctx context.Context, track domain.Track, client *Client, term string, limit int) (string, bool, error) {
 	params := url.Values{
 		"term":  {term},
 		"types": {"songs"},
-		"limit": {"1"},
+		"limit": {fmt.Sprintf("%d", limit)},
 	}
 	u := fmt.Sprintf("%s/v1/catalog/%s/search?%s", appleMusicAPIBase, url.PathEscape(client.storefront), params.Encode())
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
@@ -74,7 +97,7 @@ func SearchTrack(ctx context.Context, track domain.Track, client *Client) (strin
 	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
 		return "", false, fmt.Errorf("applemusic: search track: decode: %w", err)
 	}
-	if len(payload.Results.Songs.Data) == 0 || payload.Results.Songs.Data[0].ID == "" {
+	if len(payload.Results.Songs.Data) == 0 || len(payload.Results.Songs.Data) > 1 || payload.Results.Songs.Data[0].ID == "" {
 		return "", false, nil
 	}
 	return payload.Results.Songs.Data[0].ID, true, nil

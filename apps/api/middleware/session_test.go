@@ -38,6 +38,26 @@ func TestNewAppleMusicSessionStoresProviderAndToken(t *testing.T) {
 	assert.Empty(t, got.UserID)
 }
 
+func TestSpotifyAndAppleMusicSessionsCoexist(t *testing.T) {
+	spotifySess := NewSpotifySession(&oauth2.Token{AccessToken: "spotify-token"}, "spotify-user")
+	appleSess := NewAppleMusicSession("music-user-token")
+	t.Cleanup(func() {
+		DeleteSession(spotifySess.ID)
+		DeleteSession(appleSess.ID)
+	})
+
+	gotSpotify, ok := GetSession(spotifySess.ID)
+	require.True(t, ok)
+	gotApple, ok := GetSession(appleSess.ID)
+	require.True(t, ok)
+
+	assert.NotEqual(t, gotSpotify.ID, gotApple.ID)
+	assert.Equal(t, domain.MusicServiceSpotify, gotSpotify.Service)
+	assert.Equal(t, domain.MusicServiceAppleMusic, gotApple.Service)
+	assert.Equal(t, "spotify-token", gotSpotify.Token.AccessToken)
+	assert.Equal(t, "music-user-token", gotApple.AppleMusicUserToken)
+}
+
 func TestSessionAuthUsesProviderSpecificExpiredMessage(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 

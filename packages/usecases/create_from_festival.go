@@ -164,4 +164,19 @@ func normalize(r *domain.PlaylistResult) {
 	if r.SkippedArtists == nil {
 		r.SkippedArtists = []string{}
 	}
+	if r.RecoveredTracks == nil {
+		r.RecoveredTracks = []domain.RecoveredTrack{}
+	}
+	if r.UnresolvedTracks == nil {
+		r.UnresolvedTracks = []string{}
+	}
+	if r.Status == "" {
+		if r.PlaylistURL == "" {
+			r.Status = domain.PlaylistResultStatusFailed
+		} else if len(r.UnmatchedTracks) > 0 {
+			r.Status = domain.PlaylistResultStatusPartial
+		} else {
+			r.Status = domain.PlaylistResultStatusCompleted
+		}
+	}
 }

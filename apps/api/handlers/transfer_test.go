@@ -166,6 +166,49 @@ func TestGetSpotifyPlaylistReadFailure(t *testing.T) {
 	assert.Contains(t, rec.Body.String(), "could not be loaded")
 }
 
+func TestListProviderPlaylistsAppleMusic(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	sess := middleware.NewAppleMusicSession("mut")
+	t.Cleanup(func() { middleware.DeleteSession(sess.ID) })
+
+	r := gin.New()
+	r.Use(middleware.SessionAuth())
+	r.GET("/transfer/source/:service/playlists", ListProviderPlaylists(func(middleware.Session) (domain.PlaylistSource, error) {
+		return fakeSource{playlists: []domain.PlaylistSummary{{ID: "a1", Name: "Apple Mix", TrackCount: 4}}}, nil
+	}, transferTestLogger()))
+
+	req := httptest.NewRequest(http.MethodGet, "/transfer/source/apple_music/playlists", nil)
+	req.Header.Set("X-Session-ID", sess.ID)
+	rec := httptest.NewRecorder()
+
+	r.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), `"a1"`)
+	assert.Contains(t, rec.Body.String(), `"Apple Mix"`)
+}
+
+func TestGetProviderPlaylistWrongSession(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	sess := middleware.NewAppleMusicSession("mut")
+	t.Cleanup(func() { middleware.DeleteSession(sess.ID) })
+
+	r := gin.New()
+	r.Use(middleware.SessionAuth())
+	r.GET("/transfer/source/:service/playlists/:id", GetProviderPlaylist(func(middleware.Session) (domain.PlaylistSource, error) {
+		return fakeSource{}, nil
+	}, transferTestLogger()))
+
+	req := httptest.NewRequest(http.MethodGet, "/transfer/source/spotify/playlists/pl-1", nil)
+	req.Header.Set("X-Session-ID", sess.ID)
+	rec := httptest.NewRecorder()
+
+	r.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.Contains(t, rec.Body.String(), "connect Spotify")
+}
+
 func TestTransferSpotifyToAppleMusicSuccess(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	spotifySess := middleware.NewSession(&oauth2.Token{AccessToken: "spotify", Expiry: time.Now().Add(time.Hour)}, "user")
@@ -303,6 +346,95 @@ func TestTransferSpotifyToAppleMusicSourceFailure(t *testing.T) {
 
 	require.Equal(t, http.StatusBadGateway, rec.Code)
 	assert.Contains(t, rec.Body.String(), "Playlist transfer failed")
+}
+
+func TestStartTransferJobAppleMusicToSpotify(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	spotifySess := middleware.NewSession(&oauth2.Token{AccessToken: "spotify", Expiry: time.Now().Add(time.Hour)}, "user")
+	appleSess := middleware.NewAppleMusicSession("mut")
+	t.Cleanup(func() {
+		middleware.DeleteSession(spotifySess.ID)
+		middleware.DeleteSession(appleSess.ID)
+	})
+
+	r := gin.New()
+	r.POST("/transfer/jobs", StartTransferJob(
+		func(sess middleware.Session) (domain.PlaylistSource, error) {
+			assert.Equal(t, domain.MusicServiceAppleMusic, sess.Service)
+			return fakeSource{playlist: domain.Playlist{
+				Name:   "Apple Source",
+				Tracks: []domain.Track{{Title: "Song", ArtistName: "Artist"}},
+			}}, nil
+		},
+		func(sess middleware.Session) (domain.PlaylistDestination, error) {
+			assert.Equal(t, domain.MusicServiceSpotify, sess.Service)
+			return fakeDestination{result: domain.PlaylistResult{
+				Service:         domain.MusicServiceSpotify,
+				PlaylistID:      "spotify-pl",
+				PlaylistURL:     "https://open.spotify.com/playlist/spotify-pl",
+				MatchedTracks:   []domain.Track{{Title: "Song", ArtistName: "Artist"}},
+				UnmatchedTracks: []string{},
+			}}, nil
+		},
+		nil,
+		transferTestLogger(),
+	))
+
+	req := httptest.NewRequest(http.MethodPost, "/transfer/jobs", stringsReader(`{
+		"source_service":"apple_music",
+		"destination_service":"spotify",
+		"playlist_ids":["a1","a2"]
+	}`))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Apple-Music-Session-ID", appleSess.ID)
+	req.Header.Set("X-Spotify-Session-ID", spotifySess.ID)
+	rec := httptest.NewRecorder()
+
+	r.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusAccepted, rec.Code)
+	var body transferJobJSON
+	require.NoError(t, json.NewDecoder(rec.Body).Decode(&body))
+	assert.Equal(t, domain.MusicServiceAppleMusic, body.SourceService)
+	assert.Equal(t, domain.MusicServiceSpotify, body.DestinationService)
+	assert.Equal(t, domain.TransferJobStatusCompleted, body.Status)
+	require.Len(t, body.Items, 2)
+	assert.Equal(t, domain.TransferJobItemStatusCompleted, body.Items[0].Status)
+	assert.Equal(t, "spotify-pl", body.Items[0].Result.PlaylistID)
+}
+
+func TestGetTransferJobNotFound(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.GET("/transfer/jobs/:id", GetTransferJob())
+
+	req := httptest.NewRequest(http.MethodGet, "/transfer/jobs/missing", nil)
+	rec := httptest.NewRecorder()
+
+	r.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusNotFound, rec.Code)
+	assert.Contains(t, rec.Body.String(), "not found")
+}
+
+func TestGetTransferJobReturnsQueuedProgress(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	job := defaultTransferJobs.Create(domain.MusicServiceSpotify, domain.MusicServiceAppleMusic, []string{"pl-1"})
+	r := gin.New()
+	r.GET("/transfer/jobs/:id", GetTransferJob())
+
+	req := httptest.NewRequest(http.MethodGet, "/transfer/jobs/"+job.ID, nil)
+	rec := httptest.NewRecorder()
+
+	r.ServeHTTP(rec, req)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	var body transferJobJSON
+	require.NoError(t, json.NewDecoder(rec.Body).Decode(&body))
+	assert.Equal(t, domain.TransferJobStatusQueued, body.Status)
+	assert.Equal(t, 0, body.Progress)
+	require.Len(t, body.Items, 1)
+	assert.Equal(t, domain.TransferJobItemStatusQueued, body.Items[0].Status)
 }
 
 func stringsReader(s string) *strings.Reader {

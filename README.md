@@ -1,9 +1,9 @@
 # Gigtape
 
-Gigtape creates private Spotify or Apple Music playlists from setlist.fm data.
+Gigtape creates private Spotify and Apple Music playlists from setlist.fm data.
 
 Search for an artist or festival, preview the songs from recent setlists,
-remove or add tracks, and create a private playlist with a direct link.
+remove or add tracks, and create private playlists with direct links.
 It is useful before a concert, festival, or tour stop when you want a playlist
 that sounds like the show you are about to see.
 
@@ -11,12 +11,16 @@ that sounds like the show you are about to see.
 
 - Spotify PKCE OAuth for web, API, and CLI flows
 - Apple Music web playlist creation through MusicKit authorization
+- Independent Spotify and Apple Music web sessions so both providers can stay connected at once
 - Artist search with disambiguation
 - Recent setlist preview from setlist.fm
 - Track editing before playlist creation
 - Festival playlist mode with artist deselection and manual artist additions
 - Merged festival playlists or one playlist per artist
-- Copy-only transfer from the authenticated user's Spotify playlists to Apple Music
+- Optional creation in both Spotify and Apple Music from the same preview
+- Copy-only transfer between Spotify and Apple Music in either direction
+- Multi-playlist transfer jobs with item-level progress
+- Automatic retry preview for unmatched tracks with confirmed append to created playlists
 - Explicit reporting for tracks the selected music service could not match
 - Explicit reporting for skipped festival artists
 - setlist.fm attribution wherever setlist data is shown
@@ -198,22 +202,25 @@ make test
 ## Web Usage
 
 1. Open `http://localhost:5173`.
-2. Click **Connect Spotify** or **Connect Apple Music** and complete consent in the browser.
+2. Click **Connect Spotify** and/or **Connect Apple Music** and complete consent in the browser.
 3. Search for an artist.
 4. Pick the correct artist result.
 5. Preview the setlist, remove songs, or add manual tracks.
-6. Create the private playlist.
-7. Open the returned playlist link.
+6. Choose a primary provider and optionally enable the second provider.
+7. Create the private playlist or playlists.
+8. Open the returned playlist links.
 
 Festival mode is available from the web UI. Search for a festival or venue,
 review the lineup, deselect artists, add manual artists if needed, and choose
 either a merged playlist or one playlist per artist.
 
-To copy one of your own Spotify playlists to Apple Music, open the transfer
-tool, connect both services, select a Spotify playlist, preview its tracks, and
-copy it to Apple Music. Transfer is copy-only: Gigtape never deletes, moves,
-renames, or mutates the source Spotify playlist. The copy preserves title,
-description, and track order for matched tracks.
+To copy playlists between Spotify and Apple Music, open the transfer tool,
+connect both services, choose the source and destination, select one or more
+source playlists, preview their tracks, and start the transfer job. Transfer is
+copy-only: Gigtape never deletes, moves, renames, or mutates source playlists.
+The copy preserves title, description, and track order for matched tracks.
+After playlist creation or transfer, unmatched tracks can be retried with wider
+matching and appended only after you confirm the retry preview.
 
 ## CLI Usage
 
@@ -253,6 +260,14 @@ require this header:
 X-Session-ID: <session-id>
 ```
 
+Provider-specific web routes can also receive independent session headers when
+both services are connected:
+
+```text
+X-Spotify-Session-ID: <spotify-session-id>
+X-Apple-Music-Session-ID: <apple-music-session-id>
+```
+
 Available endpoints:
 
 | Method | Path | Purpose |
@@ -269,6 +284,12 @@ Available endpoints:
 | GET | `/transfer/spotify/playlists` | List the authenticated Spotify user's own playlists |
 | GET | `/transfer/spotify/playlists/:id` | Preview one Spotify playlist |
 | POST | `/transfer/spotify-to-apple-music` | Copy one Spotify playlist to Apple Music |
+| GET | `/transfer/source/:service/playlists` | List source playlists for `spotify` or `apple_music` |
+| GET | `/transfer/source/:service/playlists/:id` | Preview a source playlist for `spotify` or `apple_music` |
+| POST | `/transfer/jobs` | Start a copy-only transfer job for one or more playlists |
+| GET | `/transfer/jobs/:id` | Poll transfer job progress and per-playlist results |
+| POST | `/transfer/retry/preview` | Preview widened retry matches for unresolved tracks |
+| POST | `/transfer/retry/confirm` | Append confirmed recovered tracks to created playlists |
 
 Example artist search:
 
@@ -312,7 +333,7 @@ Check the domain package stays framework-free:
 | CLI says `not authenticated` | Token file missing or expired | Run `./gigtape auth` |
 | Playlist not created | Missing Spotify scope or auth issue | Re-authenticate and verify app scopes |
 | No setlists found | Artist or event has no setlist.fm data | Try another artist/event or add tracks manually in the web UI |
-| Some tracks are missing | Spotify search could not match them | Review the unmatched tracks list |
+| Some tracks are missing | The selected music service could not match them confidently | Review the unmatched tracks list and use retry preview when available |
 
 ## Known Caveats
 
@@ -323,16 +344,20 @@ Check the domain package stays framework-free:
 - Per-artist festival mode creates playlists sequentially, so large lineups can
   take a while.
 - Apple Music support is web-only; CLI playlist creation remains Spotify-only.
-- Playlist transfer is copy-only and currently limited to the authenticated
-  user's own Spotify playlists as the source.
+- Playlist transfer is copy-only and supports the authenticated user's own
+  Spotify or Apple Music playlists as the source.
+- Transfer jobs are short-lived and stored in memory, so they disappear when
+  the API process restarts.
 - Sentry is disabled unless `SENTRY_DSN` is set.
 
 ## Roadmap
 
 Phase 1 is the current baseline: Spotify playlist creation from setlist.fm
 artist and festival-style setlist data, delivered through the web app, REST
-API, and CLI. It is intentionally stateless, with in-memory sessions and no
-stored accounts, playlist history, or preferences.
+API, and CLI, plus Apple Music web creation and copy-only web transfer between
+Spotify and Apple Music. It is intentionally stateless, with in-memory sessions,
+short-lived transfer jobs, and no stored accounts, playlist history, or
+preferences.
 
 Phase 2 is not implemented yet. The planned direction is:
 
@@ -345,6 +370,6 @@ Phase 2 is not implemented yet. The planned direction is:
   current local/in-memory design.
 - More complete automated coverage around interactive CLI and full API flows.
 
-Apple Music support now starts with web playlist creation and copy-only
-Spotify-to-Apple Music transfer. Future phases may add more services,
-bidirectional transfer, or persistent account storage.
+Apple Music support includes web playlist creation and copy-only web transfer
+with Spotify. Future phases may add more services or persistent account
+storage.

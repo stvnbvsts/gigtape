@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Permanent+Marker&family=Caveat:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<meta name="design_doc_mode" content="canvas">
+<style>
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes cdspin{to{transform:rotate(360deg)}}
+@keyframes led{0%,100%{opacity:1}50%{opacity:.35}}
+*{box-sizing:border-box}
+</style>
+</helmet>
+
+<div data-drags-parent="1" style="position:absolute; left:80px; top:36px; width:900px; cursor:grab;">
+  <div style="font-family:'Archivo Black',sans-serif; font-size:30px; letter-spacing:-.01em; color:#23201c;">GIGTAPE — core screen, three directions</div>
+  <div style="font-family:'Space Mono',monospace; font-size:13px; color:#5a544c; margin-top:8px; max-width:720px; line-height:1.5;">The setlist preview &amp; edit screen, the heart of the app. Same content, three eras. Pick one and I'll build the whole flow as a clickable prototype.</div>
+</div>
+
+<!-- ============ FRAME A — TAPE DECK (dark hi-fi) ============ -->
+<div style="position:absolute; left:80px; top:150px; width:470px;">
+  <div data-drags-parent="1" style="font-family:'Space Mono',monospace; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#4a443c; margin-bottom:14px; cursor:grab;">01 · Tape deck — dark hi-fi</div>
+  <div style="background:linear-gradient(#231e1a,#1a1612); border:1px solid #0d0b09; border-radius:16px; overflow:hidden; box-shadow:0 30px 60px -22px rgba(0,0,0,.65); color:#ece4d6; font-family:'Space Mono',monospace;">
+
+    <div style="padding:15px 20px; background:linear-gradient(#2e2823,#221d18); border-bottom:1px solid #0c0a08; display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="width:9px; height:9px; border-radius:50%; background:#ff7a2f; box-shadow:0 0 10px #ff7a2f; animation:led 2.4s infinite;"></span>
+        <span style="font-weight:700; letter-spacing:.3em; font-size:13px; color:#f2e9da;">GIGTAPE</span>
+      </div>
+      <span style="font-size:9px; letter-spacing:.2em; color:#7c7368;">STEREO CASSETTE DECK</span>
+    </div>
+
+    <div style="margin:18px 20px 14px; background:#15110d; border:1px solid #0c0a08; border-radius:10px; padding:16px; box-shadow:inset 0 2px 8px rgba(0,0,0,.6);">
+      <div style="background:#efe7d5; color:#1c1c1c; border-radius:3px; padding:7px 12px; transform:rotate(-.6deg); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-family:'Permanent Marker',cursive; font-size:19px;">Radiohead</span>
+        <span style="font-family:'Permanent Marker',cursive; font-size:14px; color:#b5402a;">SIDE A</span>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:64px; margin-top:20px;">
+        <div style="width:66px; height:66px; border-radius:50%; background:radial-gradient(circle, #17130f 0 11px,#5c4c39 11px 27px,#2a231d 27px 30px,#14100d 30px); display:flex; align-items:center; justify-content:center; animation:spin 9s linear infinite;">
+          <div style="width:22px; height:22px; border-radius:50%; background:conic-gradient(#d8ccb4 0 30deg,#2a231d 30deg 60deg,#d8ccb4 60deg 90deg,#2a231d 90deg 120deg,#d8ccb4 120deg 150deg,#2a231d 150deg 180deg,#d8ccb4 180deg 210deg,#2a231d 210deg 240deg,#d8ccb4 240deg 270deg,#2a231d 270deg 300deg,#d8ccb4 300deg 330deg,#2a231d 330deg 360deg);"></div>
+        </div>
+        <div style="width:66px; height:66px; border-radius:50%; background:radial-gradient(circle, #17130f 0 11px,#7c6747 11px 23px,#2a231d 23px 27px,#14100d 27px); display:flex; align-items:center; justify-content:center; animation:spin 6s linear infinite;">
+          <div style="width:22px; height:22px; border-radius:50%; background:conic-gradient(#d8ccb4 0 30deg,#2a231d 30deg 60deg,#d8ccb4 60deg 90deg,#2a231d 90deg 120deg,#d8ccb4 120deg 150deg,#2a231d 150deg 180deg,#d8ccb4 180deg 210deg,#2a231d 210deg 240deg,#d8ccb4 240deg 270deg,#2a231d 270deg 300deg,#d8ccb4 300deg 330deg,#2a231d 330deg 360deg);"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:0 20px 14px; padding:9px 14px; background:#0e0c0a; border:1px solid #2a2420; border-radius:6px;">
+      <span style="color:#ff8a3d; font-size:13px; letter-spacing:.1em; text-shadow:0 0 8px rgba(255,138,61,.5);">&#9656; TRACK 08 / 14</span>
+      <span style="color:#ffb070; font-size:13px;">38:21</span>
+    </div>
+
+    <div style="margin:0 20px 12px; display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border:1px solid #322b24; border-radius:6px; background:#1c1813; color:#ece4d6; font-size:12px;">
+      <span>GLASTONBURY FESTIVAL · 23 JUN 2017</span>
+      <span style="color:#7c7368;">&#9662;</span>
+    </div>
+
+    <div style="margin:0 20px; max-height:210px; overflow:auto;">
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed #2a2420;"><span style="width:22px; color:#5f574c; font-size:11px;">01</span><span style="flex:1; font-family:'Archivo',sans-serif; font-weight:600; font-size:13px;">Daydreaming</span><span style="color:#7c7368; font-size:11px;">6:24</span><span style="color:#5f574c;">&#9167;</span></div>
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed #2a2420;"><span style="width:22px; color:#5f574c; font-size:11px;">02</span><span style="flex:1; font-family:'Archivo',sans-serif; font-weight:600; font-size:13px;">Desert Island Disk</span><span style="color:#7c7368; font-size:11px;">4:12</span><span style="color:#5f574c;">&#9167;</span></div>
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed #2a2420; opacity:.38;"><span style="width:22px; color:#5f574c; font-size:11px;">—</span><span style="flex:1; font-family:'Archivo',sans-serif; font-weight:600; font-size:13px; text-decoration:line-through;">Ful Stop</span><span style="color:#7c7368; font-size:11px;">6:08</span><span style="color:#ff8a3d;">&#9167;</span></div>
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed #2a2420;"><span style="width:22px; color:#5f574c; font-size:11px;">03</span><span style="flex:1; font-family:'Archivo',sans-serif; font-weight:600; font-size:13px;">15 Step</span><span style="color:#7c7368; font-size:11px;">4:00</span><span style="color:#5f574c;">&#9167;</span></div>
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed #2a2420;"><span style="width:22px; color:#5f574c; font-size:11px;">04</span><span style="flex:1; font-family:'Archivo',sans-serif; font-weight:600; font-size:13px;">Lucky</span><span style="color:#7c7368; font-size:11px;">4:19</span><span style="color:#5f574c;">&#9167;</span></div>
+      <div style="display:flex; align-items:center; gap:12px; padding:8px 0;"><span style="width:22px; color:#5f574c; font-size:11px;">05</span><span style="flex:1; font-family:'Archivo',sans-serif; font-weight:600; font-size:13px;">Pyramid Song</span><span style="color:#7c7368; font-size:11px;">4:49</span><span style="color:#5f574c;">&#9167;</span></div>
+    </div>
+
+    <div style="margin:14px 20px; display:flex; align-items:center; gap:10px; padding:9px 14px; border:1px dashed #3a322a; border-radius:6px; color:#6f665b; font-size:12px;"><span style="color:#ff8a3d; font-size:14px;">＋</span> add a track manually…</div>
+
+    <div style="padding:16px 20px 20px; border-top:1px solid #0d0b09; background:#1d1813;">
+      <div style="display:flex; align-items:center; justify-content:center; gap:12px; padding:14px; border-radius:8px; background:linear-gradient(#c0392b,#9e2a1e); color:#fff; font-weight:700; letter-spacing:.12em; font-size:13px; box-shadow:0 6px 18px -6px rgba(192,57,43,.7);">
+        <span style="width:11px; height:11px; border-radius:50%; background:#fff; box-shadow:0 0 8px #fff;"></span> REC · BURN TO SPOTIFY
+      </div>
+      <div style="text-align:center; margin-top:12px; font-size:10px; letter-spacing:.14em; color:#6b6256;">SETLIST DATA · SETLIST.FM</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FRAME B — MIXTAPE ZINE (light paper) ============ -->
+<div style="position:absolute; left:620px; top:150px; width:470px;">
+  <div data-drags-parent="1" style="font-family:'Space Mono',monospace; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#4a443c; margin-bottom:14px; cursor:grab;">02 · Mixtape zine — paper &amp; marker</div>
+  <div style="position:relative; background:#f4ecd8; border-radius:2px; box-shadow:0 24px 50px -18px rgba(60,40,20,.42); color:#231f1a; transform:rotate(-.5deg); padding:26px 24px 24px;">
+    <div style="position:absolute; inset:0; pointer-events:none; opacity:.5; background-image:radial-gradient(#0000000d 1px, transparent 1.4px); background-size:5px 5px; border-radius:2px;"></div>
+    <div style="position:absolute; top:-12px; left:30px; width:84px; height:26px; background:rgba(214,196,140,.55); transform:rotate(-6deg); box-shadow:0 1px 2px rgba(0,0,0,.08);"></div>
+    <div style="position:absolute; top:-10px; right:28px; width:84px; height:26px; background:rgba(214,196,140,.55); transform:rotate(5deg); box-shadow:0 1px 2px rgba(0,0,0,.08);"></div>
+
+    <div style="position:relative;">
+      <div style="background:rgba(214,196,140,.6); padding:9px 18px; transform:rotate(-1.2deg); width:fit-content; margin:6px auto 8px; box-shadow:0 1px 0 rgba(0,0,0,.06);">
+        <span style="font-family:'Permanent Marker',cursive; font-size:30px; color:#1c1813;">Radiohead</span>
+      </div>
+      <div style="font-family:'Caveat',cursive; font-weight:600; font-size:21px; text-align:center; color:#7a4a3a; transform:rotate(-.6deg); margin-bottom:3px;">songs they've been playing live ♪</div>
+      <div style="text-align:center; font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.05em; color:#5a534a; margin-bottom:18px;">GLASTONBURY FESTIVAL — 23 JUN 2017</div>
+
+      <div style="background:repeating-linear-gradient(#fbf6e9 0 30px,#e6d8b3 30px 31px); border:1px solid #d8c79f; border-radius:2px; padding:4px 16px 8px; box-shadow:inset 0 1px 3px rgba(0,0,0,.05);">
+        <div style="display:flex; align-items:center; gap:10px; height:31px;"><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:#b5402a; width:20px;">1.</span><span style="font-family:'Caveat',cursive; font-weight:700; font-size:23px; flex:1;">Daydreaming</span><span style="font-family:'Caveat',cursive; font-size:18px; color:#a89c80;">✗</span></div>
+        <div style="display:flex; align-items:center; gap:10px; height:31px;"><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:#b5402a; width:20px;">2.</span><span style="font-family:'Caveat',cursive; font-weight:700; font-size:23px; flex:1;">Desert Island Disk</span><span style="font-family:'Caveat',cursive; font-size:18px; color:#a89c80;">✗</span></div>
+        <div style="display:flex; align-items:center; gap:10px; height:31px; opacity:.42;"><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:#b5402a; width:20px;">—</span><span style="font-family:'Caveat',cursive; font-weight:700; font-size:23px; flex:1; text-decoration:line-through;">Ful Stop</span><span style="font-family:'Caveat',cursive; font-size:18px; color:#b5402a;">↩</span></div>
+        <div style="display:flex; align-items:center; gap:10px; height:31px;"><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:#b5402a; width:20px;">3.</span><span style="font-family:'Caveat',cursive; font-weight:700; font-size:23px; flex:1;">15 Step</span><span style="font-family:'Caveat',cursive; font-size:18px; color:#a89c80;">✗</span></div>
+        <div style="display:flex; align-items:center; gap:10px; height:31px;"><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:#b5402a; width:20px;">4.</span><span style="font-family:'Caveat',cursive; font-weight:700; font-size:23px; flex:1;">Lucky</span><span style="font-family:'Caveat',cursive; font-size:18px; color:#a89c80;">✗</span></div>
+        <div style="display:flex; align-items:center; gap:10px; height:31px;"><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:#b5402a; width:20px;">5.</span><span style="font-family:'Caveat',cursive; font-weight:700; font-size:23px; flex:1;">Pyramid Song</span><span style="font-family:'Caveat',cursive; font-size:18px; color:#a89c80;">✗</span></div>
+        <div style="display:flex; align-items:center; gap:10px; height:31px;"><span style="font-family:'Caveat',cursive; font-weight:600; font-size:20px; color:#9a7a52;">+ add a song…</span></div>
+      </div>
+
+      <div style="margin-top:22px; display:flex; justify-content:center;">
+        <div style="background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:18px; padding:14px 26px; transform:rotate(-1.5deg); box-shadow:5px 5px 0 #b5402a;">MAKE THE TAPE →</div>
+      </div>
+      <div style="text-align:center; font-family:'Courier Prime',monospace; font-size:9px; color:#8a8275; margin-top:18px; letter-spacing:.08em;">setlist data provided by setlist.fm</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FRAME C — CD-R JEWEL CASE (Y2K frosted) ============ -->
+<div style="position:absolute; left:1160px; top:150px; width:480px;">
+  <div data-drags-parent="1" style="font-family:'Space Mono',monospace; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#4a443c; margin-bottom:14px; cursor:grab;">03 · Burned CD-R — Y2K frosted</div>
+  <div style="background:linear-gradient(135deg,#eef1f4,#dde3ea); border:1px solid #ffffff; border-radius:12px; overflow:hidden; box-shadow:0 24px 50px -18px rgba(40,60,90,.35), inset 0 1px 0 #fff; color:#1c2433; font-family:'Space Grotesk',sans-serif;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 20px; border-bottom:1px solid rgba(255,255,255,.7);">
+      <span style="font-weight:700; letter-spacing:.18em; font-size:13px; color:#2a3344;">GIGTAPE ✦</span>
+      <span style="font-size:10px; letter-spacing:.16em; color:#7d8694;">CD-R · 80MIN</span>
+    </div>
+
+    <div style="display:flex; justify-content:center; padding:22px 0 12px;">
+      <div style="width:176px; height:176px; position:relative;">
+        <div style="position:absolute; inset:0; border-radius:50%; animation:cdspin 16s linear infinite; background:conic-gradient(from 0deg,#ffd1e8,#d1f0ff,#d6ffe0,#fff3cc,#ffd9c2,#ffd1e8); box-shadow:0 8px 22px -6px rgba(40,60,90,.5), inset 0 0 0 1px rgba(255,255,255,.6);"></div>
+        <div style="position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 38% 32%, rgba(255,255,255,.7), transparent 42%);"></div>
+        <div style="position:absolute; top:50%; left:50%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%; background:linear-gradient(135deg,#eef1f4,#dde3ea); border:2px solid rgba(255,255,255,.8); box-shadow:0 0 0 4px rgba(174,183,192,.4);"></div>
+        <div style="position:absolute; top:50%; left:50%; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:#e3e7ec; box-shadow:inset 0 0 0 1px rgba(125,134,148,.4);"></div>
+        <div style="position:absolute; top:24px; left:0; right:0; text-align:center; font-family:'Caveat',cursive; font-weight:700; font-size:21px; color:#2a3344; transform:rotate(-10deg);">Radiohead ✦ live</div>
+      </div>
+    </div>
+
+    <div style="margin:6px 18px 0; background:rgba(255,255,255,.62); border:1px solid #fff; border-radius:8px; padding:14px 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+        <span style="font-weight:700; font-size:16px;">Radiohead</span>
+        <span style="font-size:10px; color:#7d8694; letter-spacing:.08em;">GLASTONBURY · 2017</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(125,134,148,.16);"><span style="width:18px; font-size:11px; color:#9aa3b0;">01</span><span style="flex:1; font-size:13px;">Daydreaming</span><span style="font-size:11px; color:#9aa3b0;">6:24</span><span style="color:#c0c7d0;">✕</span></div>
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(125,134,148,.16);"><span style="width:18px; font-size:11px; color:#9aa3b0;">02</span><span style="flex:1; font-size:13px;">Desert Island Disk</span><span style="font-size:11px; color:#9aa3b0;">4:12</span><span style="color:#c0c7d0;">✕</span></div>
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(125,134,148,.16);"><span style="width:18px; font-size:11px; color:#9aa3b0;">03</span><span style="flex:1; font-size:13px;">15 Step</span><span style="font-size:11px; color:#9aa3b0;">4:00</span><span style="color:#c0c7d0;">✕</span></div>
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(125,134,148,.16);"><span style="width:18px; font-size:11px; color:#9aa3b0;">04</span><span style="flex:1; font-size:13px;">Lucky</span><span style="font-size:11px; color:#9aa3b0;">4:19</span><span style="color:#c0c7d0;">✕</span></div>
+      <div style="display:flex; align-items:center; gap:10px; padding:7px 0;"><span style="width:18px; font-size:11px; color:#9aa3b0;">05</span><span style="flex:1; font-size:13px;">Pyramid Song</span><span style="font-size:11px; color:#9aa3b0;">4:49</span><span style="color:#c0c7d0;">✕</span></div>
+    </div>
+
+    <div style="margin:12px 18px; padding:9px 14px; border:1px dashed #b9c2cd; border-radius:8px; color:#7d8694; font-size:12px; background:rgba(255,255,255,.4);">＋ add a track</div>
+
+    <div style="margin:0 18px 18px;">
+      <div style="text-align:center; padding:13px; border-radius:8px; background:linear-gradient(#5b6bff,#3a49d6); color:#fff; font-weight:700; letter-spacing:.1em; font-size:13px; box-shadow:0 8px 20px -6px rgba(58,73,214,.6), inset 0 1px 0 rgba(255,255,255,.4);">BURN TO SPOTIFY ▸</div>
+      <div style="text-align:center; font-size:9px; color:#9aa3b0; margin-top:10px; letter-spacing:.1em;">SETLIST DATA · SETLIST.FM</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

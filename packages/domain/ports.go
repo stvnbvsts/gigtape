@@ -28,6 +28,32 @@ type PlaylistDestination interface {
 	CreatePlaylist(ctx context.Context, playlist Playlist) (PlaylistResult, error)
 }
 
+// PlaylistAppender adds already-resolved tracks to an existing playlist.
+type PlaylistAppender interface {
+	AppendTracks(ctx context.Context, playlistID string, tracks []RecoveredTrack) error
+}
+
+// TrackMatcher finds provider tracks for retry flows.
+type TrackMatcher interface {
+	MatchTrack(ctx context.Context, track Track, mode MatchMode) (MatchedTrack, bool, error)
+}
+
+// MatchMode controls how strict track matching should be.
+type MatchMode string
+
+const (
+	MatchModeStrict  MatchMode = "strict"
+	MatchModeRelaxed MatchMode = "relaxed"
+)
+
+// MatchedTrack is a provider-specific match for a domain track.
+type MatchedTrack struct {
+	Track       Track
+	ProviderID  string
+	ProviderURI string
+	Service     MusicService
+}
+
 // PlaylistSource reads playlists from a music service for copy-only transfer flows.
 type PlaylistSource interface {
 	// ListPlaylists returns playlists selectable by the authenticated user.

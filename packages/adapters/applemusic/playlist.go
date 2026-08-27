@@ -25,6 +25,7 @@ func NewPlaylistDestination(client *Client) *PlaylistDestination {
 // CreatePlaylist creates an Apple Music library playlist and adds matched tracks.
 func (d *PlaylistDestination) CreatePlaylist(ctx context.Context, playlist domain.Playlist) (domain.PlaylistResult, error) {
 	result := domain.PlaylistResult{
+		Service:         domain.MusicServiceAppleMusic,
 		MatchedTracks:   []domain.Track{},
 		UnmatchedTracks: []string{},
 		SkippedArtists:  []string{},
@@ -45,6 +46,7 @@ func (d *PlaylistDestination) CreatePlaylist(ctx context.Context, playlist domai
 	if err != nil {
 		return result, err
 	}
+	result.PlaylistID = playlistID
 	result.PlaylistURL = playlistURL
 
 	if len(trackIDs) > 0 {
@@ -53,7 +55,26 @@ func (d *PlaylistDestination) CreatePlaylist(ctx context.Context, playlist domai
 		}
 	}
 
+	if len(result.UnmatchedTracks) > 0 {
+		result.Status = domain.PlaylistResultStatusPartial
+	} else {
+		result.Status = domain.PlaylistResultStatusCompleted
+	}
 	return result, nil
+}
+
+// AppendTracks adds recovered Apple Music catalog song IDs to an existing library playlist.
+func (d *PlaylistDestination) AppendTracks(ctx context.Context, playlistID string, tracks []domain.RecoveredTrack) error {
+	ids := make([]string, 0, len(tracks))
+	for _, t := range tracks {
+		if t.ProviderID != "" {
+			ids = append(ids, t.ProviderID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	return d.addTracks(ctx, playlistID, ids)
 }
 
 func (d *PlaylistDestination) createPlaylist(ctx context.Context, playlist domain.Playlist) (string, string, error) {

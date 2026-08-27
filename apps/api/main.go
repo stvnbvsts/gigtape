@@ -69,13 +69,49 @@ func main() {
 			return spotify.NewPlaylistDestination(httpClient, sess.UserID), nil
 		}
 	}
-	sourceFactory := func(sess middleware.Session) (domain.PlaylistSource, error) {
-		if sess.Service != domain.MusicServiceSpotify {
-			return nil, fmt.Errorf("spotify source requires spotify session")
+	appenderFactory := func(sess middleware.Session) (domain.PlaylistAppender, error) {
+		dest, err := destFactory(sess)
+		if err != nil {
+			return nil, err
 		}
-		clientID := os.Getenv("SPOTIFY_CLIENT_ID")
-		httpClient := spotify.NewClient(context.Background(), sess.Token, clientID)
-		return spotify.NewPlaylistSource(httpClient, sess.UserID), nil
+		appender, ok := dest.(domain.PlaylistAppender)
+		if !ok {
+			return nil, fmt.Errorf("playlist append requires provider append support")
+		}
+		return appender, nil
+	}
+	matcherFactory := func(sess middleware.Session) (domain.TrackMatcher, error) {
+		dest, err := destFactory(sess)
+		if err != nil {
+			return nil, err
+		}
+		matcher, ok := dest.(domain.TrackMatcher)
+		if !ok {
+			return nil, fmt.Errorf("track retry requires provider matcher support")
+		}
+		return matcher, nil
+	}
+	sourceFactory := func(sess middleware.Session) (domain.PlaylistSource, error) {
+		switch sess.Service {
+		case domain.MusicServiceAppleMusic:
+			token, err := applemusic.DeveloperToken(time.Now(), applemusic.TokenConfig{
+				TeamID:     os.Getenv("APPLE_MUSIC_TEAM_ID"),
+				KeyID:      os.Getenv("APPLE_MUSIC_KEY_ID"),
+				PrivateKey: appleMusicPrivateKey(),
+				TTL:        appleMusicTokenTTL(),
+			})
+			if err != nil {
+				return nil, fmt.Errorf("%w: %v", handlers.ErrAppleMusicUnavailable, err)
+			}
+			client := applemusic.NewClient(nil, token, sess.AppleMusicUserToken, appleMusicStorefront())
+			return applemusic.NewPlaylistSource(client), nil
+		case domain.MusicServiceSpotify:
+			clientID := os.Getenv("SPOTIFY_CLIENT_ID")
+			httpClient := spotify.NewClient(context.Background(), sess.Token, clientID)
+			return spotify.NewPlaylistSource(httpClient, sess.UserID), nil
+		default:
+			return nil, fmt.Errorf("unsupported source provider %q", sess.Service)
+		}
 	}
 
 	router.GET("/", func(c *gin.Context) {
@@ -83,7 +119,7 @@ func main() {
 	})
 
 	setupAuthRoutes(router)
-	setupProtectedRoutes(router, previewUC, eventProvider, destFactory, sourceFactory, reporter, logger)
+	setupProtectedRoutes(router, previewUC, eventProvider, destFactory, appenderFactory, matcherFactory, sourceFactory, reporter, logger)
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -107,6 +143,8 @@ func setupProtectedRoutes(
 	preview *usecases.PreviewSetlist,
 	eventProvider domain.EventProvider,
 	destFactory handlers.DestinationFactory,
+	appenderFactory handlers.AppenderFactory,
+	matcherFactory handlers.MatcherFactory,
 	sourceFactory handlers.SourceFactory,
 	reporter usecases.ErrorReporter,
 	logger *slog.Logger,
@@ -123,10 +161,16 @@ func setupProtectedRoutes(
 	protected.POST("/playlists/festival", handlers.CreateFestivalPlaylist(destFactory, reporter, logger))
 	protected.GET("/transfer/spotify/playlists", handlers.ListSpotifyPlaylists(sourceFactory, logger))
 	protected.GET("/transfer/spotify/playlists/:id", handlers.GetSpotifyPlaylist(sourceFactory, logger))
+	protected.GET("/transfer/source/:service/playlists", handlers.ListProviderPlaylists(sourceFactory, logger))
+	protected.GET("/transfer/source/:service/playlists/:id", handlers.GetProviderPlaylist(sourceFactory, logger))
 
 	transfer := r.Group("/transfer")
 	transfer.Use(middleware.RateLimit())
 	transfer.POST("/spotify-to-apple-music", handlers.TransferSpotifyToAppleMusic(sourceFactory, destFactory, reporter, logger))
+	transfer.POST("/jobs", handlers.StartTransferJob(sourceFactory, destFactory, reporter, logger))
+	transfer.GET("/jobs/:id", handlers.GetTransferJob())
+	transfer.POST("/retry/preview", handlers.RetryPreview(matcherFactory))
+	transfer.POST("/retry/confirm", handlers.ConfirmRecovered(appenderFactory))
 }
 
 func newLogger() *slog.Logger {
