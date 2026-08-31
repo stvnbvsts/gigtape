@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"gigtape/domain"
@@ -16,10 +17,37 @@ import (
 // Spotify URI. The boolean return is false when no match is found.
 func SearchTrack(ctx context.Context, track domain.Track, client *http.Client) (string, bool, error) {
 	q := fmt.Sprintf("track:%s artist:%s", track.Title, track.ArtistName)
+	return searchTrack(ctx, track, client, q, 1)
+}
+
+func stringsTrimSpace(s string) string {
+	return strings.Join(strings.Fields(s), " ")
+}
+
+// MatchTrack finds a Spotify track using strict or relaxed matching.
+func (d *PlaylistDestination) MatchTrack(ctx context.Context, track domain.Track, mode domain.MatchMode) (domain.MatchedTrack, bool, error) {
+	limit := 1
+	q := fmt.Sprintf("track:%s artist:%s", track.Title, track.ArtistName)
+	if mode == domain.MatchModeRelaxed {
+		q = stringsTrimSpace(track.Title + " " + track.ArtistName)
+		limit = 2
+	}
+	uri, found, err := searchTrack(ctx, track, d.client, q, limit)
+	if err != nil || !found {
+		return domain.MatchedTrack{}, found, err
+	}
+	return domain.MatchedTrack{
+		Track:       track,
+		ProviderURI: uri,
+		Service:     domain.MusicServiceSpotify,
+	}, true, nil
+}
+
+func searchTrack(ctx context.Context, track domain.Track, client *http.Client, q string, limit int) (string, bool, error) {
 	params := url.Values{
 		"q":     {q},
 		"type":  {"track"},
-		"limit": {"1"},
+		"limit": {strconv.Itoa(limit)},
 	}
 	u := spotifyAPIBase + "/search?" + params.Encode()
 
@@ -47,7 +75,7 @@ func SearchTrack(ctx context.Context, track domain.Track, client *http.Client) (
 	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
 		return "", false, fmt.Errorf("spotify: search track: decode: %w", err)
 	}
-	if len(payload.Tracks.Items) == 0 {
+	if len(payload.Tracks.Items) == 0 || len(payload.Tracks.Items) > 1 {
 		return "", false, nil
 	}
 	return payload.Tracks.Items[0].URI, true, nil

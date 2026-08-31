@@ -30,6 +30,7 @@ func NewPlaylistDestination(client *http.Client, userID string) *PlaylistDestina
 // recorded in UnmatchedTracks rather than silently dropped.
 func (d *PlaylistDestination) CreatePlaylist(ctx context.Context, playlist domain.Playlist) (domain.PlaylistResult, error) {
 	result := domain.PlaylistResult{
+		Service:         domain.MusicServiceSpotify,
 		MatchedTracks:   []domain.Track{},
 		UnmatchedTracks: []string{},
 		SkippedArtists:  []string{},
@@ -74,6 +75,7 @@ func (d *PlaylistDestination) CreatePlaylist(ctx context.Context, playlist domai
 	if err := json.NewDecoder(createResp.Body).Decode(&created); err != nil {
 		return result, fmt.Errorf("spotify: create playlist: decode: %w", err)
 	}
+	result.PlaylistID = created.ID
 	result.PlaylistURL = created.ExternalURLs.Spotify
 
 	uris := make([]string, 0, len(playlist.Tracks))
@@ -101,7 +103,35 @@ func (d *PlaylistDestination) CreatePlaylist(ctx context.Context, playlist domai
 		}
 	}
 
+	if len(result.UnmatchedTracks) > 0 {
+		result.Status = domain.PlaylistResultStatusPartial
+	} else {
+		result.Status = domain.PlaylistResultStatusCompleted
+	}
 	return result, nil
+}
+
+// AppendTracks adds recovered Spotify track URIs to an existing playlist.
+func (d *PlaylistDestination) AppendTracks(ctx context.Context, playlistID string, tracks []domain.RecoveredTrack) error {
+	uris := make([]string, 0, len(tracks))
+	for _, t := range tracks {
+		if t.ProviderURI != "" {
+			uris = append(uris, t.ProviderURI)
+		}
+	}
+	if len(uris) == 0 {
+		return nil
+	}
+	for start := 0; start < len(uris); start += 100 {
+		end := start + 100
+		if end > len(uris) {
+			end = len(uris)
+		}
+		if err := d.addTracks(ctx, playlistID, uris[start:end]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (d *PlaylistDestination) addTracks(ctx context.Context, playlistID string, uris []string) error {

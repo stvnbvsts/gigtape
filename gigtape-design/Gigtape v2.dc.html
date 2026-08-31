@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Archivo+Black&family=Permanent+Marker&family=Caveat:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+*{box-sizing:border-box}
+html,body{margin:0}
+::selection{background:#b5402a;color:#f4ecd8}
+.gt-scroll::-webkit-scrollbar{width:0}
+</style>
+</helmet>
+
+<div style="--accent:{{ accent }}; --grain:{{ grainOpacity }}; min-height:100vh; background:#211c17; background-image:repeating-linear-gradient(90deg,#241f19 0 2px,#1f1a15 2px 5px); display:flex; justify-content:center; align-items:flex-start; font-family:'Courier Prime',monospace;">
+  <div style="position:relative; width:100%; max-width:468px; min-height:100vh; background:#f4ecd8; color:#231f1a; box-shadow:0 0 60px -10px rgba(0,0,0,.6); overflow:hidden;">
+    <div style="position:absolute; inset:0; pointer-events:none; z-index:5; opacity:var(--grain,.5); background-image:radial-gradient(#0000000d 1px, transparent 1.4px); background-size:5px 5px;"></div>
+
+    <!-- top bar -->
+    <div style="position:relative; z-index:6; display:flex; align-items:center; justify-content:space-between; padding:16px 22px 10px;">
+      <div onClick="{{ onBack }}" style="min-width:70px; font-family:'Caveat',cursive; font-weight:700; font-size:19px; color:#7a4a3a; cursor:pointer; visibility:{{ backVis }};">← back</div>
+      <div onClick="{{ goLanding }}" style="font-family:'Archivo Black',sans-serif; font-size:15px; letter-spacing:.04em; color:#1c1813; cursor:pointer;">GIGTAPE</div>
+      <div style="min-width:70px; text-align:right; font-family:'Courier Prime',monospace; font-size:10px; color:#9a8f78; letter-spacing:.04em;">{{ stepTag }}</div>
+    </div>
+    <div style="position:relative; z-index:6; height:1px; margin:0 22px 4px; background:repeating-linear-gradient(90deg,#c9bd9f 0 7px,transparent 7px 12px);"></div>
+
+    <!-- persistent mode tabs -->
+    <div style="position:relative; z-index:6; display:flex; gap:9px; padding:10px 22px 4px;">
+      <div onClick="{{ tabTape }}" style="flex:1; cursor:pointer; text-align:center; padding:9px 6px 8px; border:1.5px solid #1c1813; font-family:'Archivo Black',sans-serif; font-size:11px; letter-spacing:.06em; background:{{ tapeTabBg }}; color:{{ tapeTabFg }}; box-shadow:{{ tapeTabShadow }};">MAKE A TAPE</div>
+      <div onClick="{{ tabMove }}" style="flex:1; cursor:pointer; text-align:center; padding:9px 6px 8px; border:1.5px solid #1c1813; font-family:'Archivo Black',sans-serif; font-size:11px; letter-spacing:.06em; background:{{ moveTabBg }}; color:{{ moveTabFg }}; box-shadow:{{ moveTabShadow }};">MOVE A PLAYLIST</div>
+    </div>
+
+    <div style="position:relative; z-index:6; padding:18px 22px 40px;">
+
+      <!-- ============ LANDING ============ -->
+      <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+        <div style="">
+          <div style="width:284px; margin:14px auto 4px; background:#1c1813; border-radius:11px; padding:15px; box-shadow:0 16px 34px -12px rgba(0,0,0,.55); transform:rotate(-1.6deg);">
+            <div style="background:#efe7d5; border-radius:3px; padding:13px 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-end;"><span style="font-family:'Permanent Marker',cursive; font-size:23px; color:#1c1813; line-height:1;">Gigtape</span><span style="font-family:'Permanent Marker',cursive; font-size:13px; color:var(--accent,#b5402a);">SIDE A</span></div>
+              <div style="height:1px; background:#cabd9e; margin:10px 0;"></div>
+              <div style="display:flex; justify-content:center; gap:54px; padding:4px 0 2px;">
+                <div style="width:44px; height:44px; border-radius:50%; background:radial-gradient(circle,#efe7d5 0 7px,#bcae8e 7px 18px,#efe7d5 18px 20px,transparent 20px); display:flex; align-items:center; justify-content:center; animation:spin 7s linear infinite;"><div style="width:15px; height:15px; border-radius:50%; background:conic-gradient(#1c1813 0 30deg,#efe7d5 30deg 60deg,#1c1813 60deg 90deg,#efe7d5 90deg 120deg,#1c1813 120deg 150deg,#efe7d5 150deg 180deg,#1c1813 180deg 210deg,#efe7d5 210deg 240deg,#1c1813 240deg 270deg,#efe7d5 270deg 300deg,#1c1813 300deg 330deg,#efe7d5 330deg 360deg);"></div></div>
+                <div style="width:44px; height:44px; border-radius:50%; background:radial-gradient(circle,#efe7d5 0 7px,#bcae8e 7px 14px,#efe7d5 14px 16px,transparent 16px); display:flex; align-items:center; justify-content:center; animation:spin 4.5s linear infinite;"><div style="width:15px; height:15px; border-radius:50%; background:conic-gradient(#1c1813 0 30deg,#efe7d5 30deg 60deg,#1c1813 60deg 90deg,#efe7d5 90deg 120deg,#1c1813 120deg 150deg,#efe7d5 150deg 180deg,#1c1813 180deg 210deg,#efe7d5 210deg 240deg,#1c1813 240deg 270deg,#efe7d5 270deg 300deg,#1c1813 300deg 330deg,#efe7d5 330deg 360deg);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <h1 style="font-family:'Archivo Black',sans-serif; font-size:38px; line-height:.98; letter-spacing:-.02em; color:#1c1813; margin:26px 0 0; text-wrap:balance;">Make the tape<br>before the show.</h1>
+          <p style="font-family:'Caveat',cursive; font-weight:600; font-size:22px; color:#7a4a3a; margin:12px 0 0; transform:rotate(-.4deg);">Turn any band's live setlist into a playlist — Spotify, Apple Music, or both. A mixtape for the gig you're about to see. ♪</p>
+
+          <div onClick="{{ goSearch }}" style="margin:30px 0 0; display:inline-flex; align-items:center; gap:12px; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:18px; padding:16px 26px; transform:rotate(-1.1deg); box-shadow:5px 5px 0 var(--accent,#b5402a); cursor:pointer;" style-active="transform:rotate(-1.1deg) translate(2px,2px); box-shadow:3px 3px 0 var(--accent,#b5402a);">
+            Find a show →
+          </div>
+
+          <div onClick="{{ goFestival }}" style="margin:22px 0 0; font-family:'Caveat',cursive; font-weight:700; font-size:21px; color:#1c1813; cursor:pointer; border-bottom:2px solid var(--accent,#b5402a); display:inline-block; padding-bottom:1px;">Going to a festival? Make the whole lineup →</div>
+
+          <!-- connections strip -->
+          <div style="margin-top:30px; border:1px dashed #cabd9e; background:#fbf6e9; padding:13px 14px;">
+            <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:9px;">
+              <span style="font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.1em; color:#9a8f78;">WHERE YOUR TAPES GO</span>
+              <span style="font-family:'Courier Prime',monospace; font-size:10px; color:#9a8f78;">{{ connectedLabel }}</span>
+            </div>
+            <sc-for list="{{ providerRows }}" as="p" hint-placeholder-count="2">
+              <div onClick="{{ p.onToggle }}" style="display:flex; align-items:center; gap:10px; padding:9px 10px; margin-bottom:7px; cursor:pointer; background:#fff9ec; border:1px solid #ddcca3; border-left:5px solid {{ p.color }};">
+                <span style="flex:1; font-family:'Archivo',sans-serif; font-weight:800; font-size:14px; color:#1c1813;">{{ p.name }}</span>
+                <span style="font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.05em; color:{{ p.stateColor }};">{{ p.stateLabel }}</span>
+              </div>
+            </sc-for>
+            <div style="font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#7a4a3a; line-height:1.25; margin-top:4px;">{{ connectHint }}</div>
+          </div>
+
+          <div style="margin-top:26px; padding-top:16px; border-top:1px dashed #cabd9e; font-family:'Courier Prime',monospace; font-size:10px; color:#9a8f78; line-height:1.7; letter-spacing:.03em;">
+            NO ACCOUNT STORED · NOTHING SAVED · IN &amp; OUT<br>SETLIST DATA PROVIDED BY SETLIST.FM
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ ARTIST SEARCH ============ -->
+      <sc-if value="{{ isSearch }}" hint-placeholder-val="{{ true }}">
+        <div style="">
+          <div style="background:rgba(214,196,140,.6); padding:8px 16px; transform:rotate(-1deg); width:fit-content; box-shadow:0 1px 0 rgba(0,0,0,.06);"><span style="font-family:'Permanent Marker',cursive; font-size:26px; color:#1c1813;">Find a band</span></div>
+          <p style="font-family:'Caveat',cursive; font-weight:600; font-size:20px; color:#7a4a3a; margin:14px 0 6px;">Who are you about to go see?</p>
+          <p style="font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.06em; color:#9a8f78; margin:0 0 18px;">NO LOGIN NEEDED YET · {{ connectedLabel }}</p>
+
+          <div style="display:flex; gap:8px;">
+            <input value="{{ query }}" onInput="{{ onQuery }}" onKeyDown="{{ onQueryKey }}" placeholder="artist name…" style="flex:1; font-family:'Courier Prime',monospace; font-size:15px; padding:13px 14px; background:#fbf6e9; border:1.5px solid #cdbb8f; border-radius:2px; color:#231f1a; outline:none;" style-focus="border-color:var(--accent,#b5402a);">
+            <div onClick="{{ doSearch }}" style="display:flex; align-items:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:14px; padding:0 18px; cursor:pointer; box-shadow:3px 3px 0 var(--accent,#b5402a);" style-active="transform:translate(2px,2px); box-shadow:1px 1px 0 var(--accent,#b5402a);">GO</div>
+          </div>
+
+          <sc-if value="{{ searched }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:24px;">
+              <div style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.1em; color:#9a8f78; margin-bottom:10px;">{{ resultsCount }} RESULTS</div>
+              <sc-for list="{{ results }}" as="a" hint-placeholder-count="4">
+                <div onClick="{{ a.onPick }}" style="position:relative; background:#fbf6e9; border:1px solid #ddcca3; border-left:5px solid var(--accent,#b5402a); padding:13px 15px; margin-bottom:11px; cursor:pointer; box-shadow:2px 2px 0 rgba(0,0,0,.05);" style-hover="background:#fff9ec; transform:translateX(2px);">
+                  <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:17px; color:#1c1813;">{{ a.name }}</div>
+                  <div style="font-family:'Courier Prime',monospace; font-size:11px; color:#8a8073; margin-top:3px;">{{ a.dis }}</div>
+                  <div style="position:absolute; right:13px; top:50%; transform:translateY(-50%); font-family:'Caveat',cursive; font-weight:700; font-size:22px; color:var(--accent,#b5402a);">→</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ============ SETLIST PREVIEW & EDIT ============ -->
+      <sc-if value="{{ isSetlist }}" hint-placeholder-val="{{ true }}">
+        <div style="">
+          <div style="background:rgba(214,196,140,.6); padding:7px 16px; transform:rotate(-1.1deg); width:fit-content; margin-bottom:8px; box-shadow:0 1px 0 rgba(0,0,0,.06);"><span style="font-family:'Permanent Marker',cursive; font-size:28px; color:#1c1813;">{{ artistName }}</span></div>
+          <p style="font-family:'Caveat',cursive; font-weight:600; font-size:20px; color:#7a4a3a; margin:2px 0 16px;">songs they've been playing live ♪</p>
+
+          <div style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.08em; color:#9a8f78; margin-bottom:9px;">PICK A SHOW</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <sc-for list="{{ setlistTabs }}" as="s" hint-placeholder-count="3">
+              <div onClick="{{ s.onSelect }}" style="cursor:pointer; padding:8px 12px; border:1px solid #d3c29a; background:{{ s.bg }}; color:{{ s.fg }}; box-shadow:{{ s.shadow }};">
+                <div style="font-family:'Archivo',sans-serif; font-weight:700; font-size:12px; line-height:1.2;">{{ s.event }}</div>
+                <div style="font-family:'Courier Prime',monospace; font-size:10px; opacity:.8; margin-top:2px;">{{ s.date }} · {{ s.loc }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-family:'Courier Prime',monospace; font-size:10px; color:#9a8f78; margin-bottom:14px;">via setlist.fm · {{ totalSets }} recent shows</div>
+
+          <sc-if value="{{ showWarn }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; gap:9px; align-items:flex-start; background:#f3e2c2; border:1px dashed #c79a4a; padding:9px 12px; margin-bottom:14px;"><span style="font-size:15px;">⚠</span><span style="font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#8a5a1a; line-height:1.2;">Only {{ warnCount }} songs logged for this show — the setlist may be incomplete. Add any you remember.</span></div>
+          </sc-if>
+
+          <!-- lined tracklist -->
+          <div style="background:repeating-linear-gradient(#fbf6e9 0 33px,#e7d9b4 33px 34px); border:1px solid #d8c79f; box-shadow:inset 0 1px 3px rgba(0,0,0,.05); padding:4px 16px 6px;">
+            <sc-for list="{{ visibleTracks }}" as="t" hint-placeholder-count="8">
+              <div style="display:flex; align-items:center; gap:11px; height:34px;">
+                <span style="font-family:'Permanent Marker',cursive; font-size:13px; color:var(--accent,#b5402a); width:24px; flex-shrink:0;">{{ t.numLabel }}</span>
+                <span style="font-family:'Caveat',cursive; font-weight:700; font-size:22px; flex:1; line-height:34px; color:{{ t.titleColor }}; text-decoration:{{ t.strike }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.title }}</span>
+                <span style="font-family:'Courier Prime',monospace; font-size:11px; color:#a89c80; flex-shrink:0;">{{ t.dur }}</span>
+                <span onClick="{{ t.onToggle }}" style="cursor:pointer; width:22px; text-align:center; font-family:'Caveat',cursive; font-weight:700; font-size:19px; color:{{ t.iconColor }}; flex-shrink:0;">{{ t.icon }}</span>
+              </div>
+            </sc-for>
+            <div style="display:flex; align-items:center; gap:9px; height:34px;">
+              <input value="{{ manual }}" onInput="{{ onManual }}" onKeyDown="{{ onManualKey }}" placeholder="+ add a song you remember…" style="flex:1; border:none; background:transparent; outline:none; font-family:'Caveat',cursive; font-weight:600; font-size:20px; color:#9a7a52;">
+              <span onClick="{{ addManual }}" style="cursor:pointer; font-family:'Archivo Black',sans-serif; font-size:13px; color:var(--accent,#b5402a);">ADD</span>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; font-family:'Courier Prime',monospace; font-size:11px; color:#6f665b;">
+            <span>{{ keptCount }} SONGS · {{ totalTime }}</span>
+            <span style="color:#9a8f78;">SIDE A</span>
+          </div>
+
+          <div onClick="{{ makeTape }}" style="margin-top:16px; width:100%; text-align:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:19px; padding:17px; transform:rotate(-.7deg); box-shadow:5px 5px 0 var(--accent,#b5402a); cursor:pointer;" style-active="transform:rotate(-.7deg) translate(2px,2px); box-shadow:3px 3px 0 var(--accent,#b5402a);">{{ makeCtaLabel }}</div>
+
+          <div onClick="{{ toggleAlso }}" style="display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px 12px; cursor:pointer; background:#fbf6e9; border:1px dashed #cabd9e; border-left:5px solid {{ alsoColor }};">
+            <span style="width:20px; height:20px; flex-shrink:0; border:2px solid #1c1813; background:{{ alsoBoxBg }}; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-weight:700; font-size:17px; color:#f4ecd8;">{{ alsoCheck }}</span>
+            <span style="flex:1; font-family:'Caveat',cursive; font-weight:700; font-size:19px; color:#1c1813;">also create it on {{ alsoName }}</span>
+          </div>
+          <div style="text-align:center; font-family:'Courier Prime',monospace; font-size:9px; color:#9a8f78; margin-top:14px; letter-spacing:.06em;">SETLIST DATA PROVIDED BY SETLIST.FM</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ PLAYLIST RESULT ============ -->
+      <sc-if value="{{ isResult }}" hint-placeholder-val="{{ true }}">
+        <div style=" text-align:center;">
+          <div style="font-family:'Permanent Marker',cursive; font-size:15px; color:var(--accent,#b5402a); letter-spacing:.04em; transform:rotate(-1.4deg);">★ your tape is ready ★</div>
+
+          <div style="width:300px; margin:18px auto 0; background:#1c1813; border-radius:11px; padding:16px; box-shadow:0 18px 38px -12px rgba(0,0,0,.55); transform:rotate(1.3deg);">
+            <div style="background:#efe7d5; border-radius:3px; padding:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <span style="font-family:'Permanent Marker',cursive; font-size:21px; color:#1c1813; line-height:1; text-align:left;">{{ artistName }}<br><span style="font-size:12px; color:#7a4a3a;">live · setlist mix</span></span>
+                <span style="font-family:'Permanent Marker',cursive; font-size:13px; color:var(--accent,#b5402a);">SIDE A</span>
+              </div>
+              <div style="height:1px; background:#cabd9e; margin:11px 0;"></div>
+              <div style="display:flex; justify-content:center; gap:56px; padding:4px 0 2px;">
+                <div style="width:42px; height:42px; border-radius:50%; background:radial-gradient(circle,#efe7d5 0 7px,#bcae8e 7px 16px,#efe7d5 16px 18px,transparent 18px); display:flex; align-items:center; justify-content:center; animation:spin 6s linear infinite;"><div style="width:14px; height:14px; border-radius:50%; background:conic-gradient(#1c1813 0 30deg,#efe7d5 30deg 60deg,#1c1813 60deg 90deg,#efe7d5 90deg 120deg,#1c1813 120deg 150deg,#efe7d5 150deg 180deg,#1c1813 180deg 210deg,#efe7d5 210deg 240deg,#1c1813 240deg 270deg,#efe7d5 270deg 300deg,#1c1813 300deg 330deg,#efe7d5 330deg 360deg);"></div></div>
+                <div style="width:42px; height:42px; border-radius:50%; background:radial-gradient(circle,#efe7d5 0 7px,#bcae8e 7px 13px,#efe7d5 13px 15px,transparent 15px); display:flex; align-items:center; justify-content:center; animation:spin 4s linear infinite;"><div style="width:14px; height:14px; border-radius:50%; background:conic-gradient(#1c1813 0 30deg,#efe7d5 30deg 60deg,#1c1813 60deg 90deg,#efe7d5 90deg 120deg,#1c1813 120deg 150deg,#efe7d5 150deg 180deg,#1c1813 180deg 210deg,#efe7d5 210deg 240deg,#1c1813 240deg 270deg,#efe7d5 270deg 300deg,#1c1813 300deg 330deg,#efe7d5 330deg 360deg);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <p style="font-family:'Caveat',cursive; font-weight:700; font-size:24px; color:#1c1813; margin:20px 0 4px;">{{ resultHeadline }}</p>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px; text-align:left;">
+            <sc-for list="{{ resultCards }}" as="r" hint-placeholder-count="2">
+              <div style="background:#fbf6e9; border:1px solid #ddcca3; border-left:6px solid {{ r.color }}; padding:13px 14px;">
+                <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                  <span style="font-family:'Archivo Black',sans-serif; font-size:15px; color:#1c1813;">{{ r.name }}</span>
+                  <span style="font-family:'Courier Prime',monospace; font-size:10px; color:#8a8073;">{{ r.count }}</span>
+                </div>
+                <div style="font-family:'Caveat',cursive; font-weight:600; font-size:18px; color:#7a4a3a; margin:3px 0 10px;">{{ r.sub }}</div>
+                <a href="{{ r.url }}" target="_blank" rel="noopener" style="text-decoration:none; display:inline-flex; align-items:center; gap:9px; background:{{ r.color }}; color:#fff; font-family:'Archivo Black',sans-serif; font-size:13px; padding:11px 17px; box-shadow:4px 4px 0 #1c1813;" style-active="transform:translate(2px,2px); box-shadow:2px 2px 0 #1c1813;">▸ {{ r.cta }}</a>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ hasUnmatched }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:20px 0 0; text-align:left; background:#f3e2c2; border:1px dashed #c79a4a; padding:13px 14px;">
+              <div style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.06em; color:#8a5a1a; margin-bottom:9px;">{{ missHeader }}</div>
+
+              <sc-if value="{{ showFixed }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                  <sc-for list="{{ fixedRows }}" as="f" hint-placeholder-count="2">
+                    <div style="display:flex; gap:10px; align-items:flex-start; background:#f8eed6; border-left:4px solid #6a8f4a; padding:8px 10px;">
+                      <span style="flex:1; min-width:0;">
+                        <span style="display:block; font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#a08a63; text-decoration:line-through;">{{ f.title }}</span>
+                        <span style="display:block; font-family:'Archivo',sans-serif; font-weight:700; font-size:13px; color:#1c1813; margin-top:1px;">↳ {{ f.name }}</span>
+                        <span style="display:block; font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.03em; color:#8a8073; margin-top:2px;">{{ f.meta }} · {{ f.how }}</span>
+                      </span>
+                      <span onClick="{{ f.onUndo }}" style="cursor:pointer; flex-shrink:0; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px; color:#8a5a1a; border-bottom:2px solid #c79a4a; padding-bottom:1px;">undo</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ showMissing }}" hint-placeholder-val="{{ true }}">
+                <div style="">
+                  <sc-if value="{{ isRetried }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.09em; color:#a8763a; margin-bottom:7px;">{{ missingLabel }}</div>
+                  </sc-if>
+                  <sc-for list="{{ missRows }}" as="m" hint-placeholder-count="3">
+                    <div style="border-top:1px dashed #d8b878; padding:8px 0 2px;">
+                      <div onClick="{{ m.onExpand }}" style="display:flex; gap:8px; align-items:baseline; cursor:pointer;">
+                        <span style="flex:1; min-width:0; font-family:'Caveat',cursive; font-weight:600; font-size:19px; color:#8a5a1a; line-height:1.25;">· {{ m.title }}</span>
+                        <span style="flex-shrink:0; font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.05em; color:#a8763a;">{{ m.action }}</span>
+                      </div>
+                      <sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+                        <div style="margin:8px 0 8px;">
+                          <sc-for list="{{ m.candidates }}" as="c" hint-placeholder-count="2">
+                            <div onClick="{{ c.onPick }}" style="display:flex; gap:10px; align-items:center; cursor:pointer; background:#fff9ec; border:1px solid #ddcca3; padding:9px 11px; margin-bottom:6px;" style-hover="border-color:#8a5a1a;">
+                              <span style="flex:1; min-width:0;">
+                                <span style="display:block; font-family:'Archivo',sans-serif; font-weight:700; font-size:13px; color:#1c1813; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ c.name }}</span>
+                                <span style="display:block; font-family:'Courier Prime',monospace; font-size:9px; color:#8a8073; margin-top:2px;">{{ c.meta }}</span>
+                              </span>
+                              <span style="flex-shrink:0; font-family:'Courier Prime',monospace; font-size:8px; letter-spacing:.08em; color:#7a4a3a; border:1px solid #cabd9e; padding:3px 5px;">{{ c.tag }}</span>
+                            </div>
+                          </sc-for>
+                          <sc-if value="{{ m.none }}" hint-placeholder-val="{{ false }}">
+                            <div style="background:#f8eed6; border:1px solid #ddcca3; padding:10px 11px;">
+                              <div style="font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#7a4a3a; line-height:1.3;">Nothing by this artist on {{ m.dest }} matches. It's probably not on there at all.</div>
+                              <div onClick="{{ m.onCopy }}" style="margin-top:8px; display:inline-block; cursor:pointer; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px; letter-spacing:.03em; color:#8a5a1a; border:1.5px solid #8a5a1a; padding:6px 10px;" style-active="transform:translate(1px,1px);">{{ m.copyLabel }}</div>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ showRetryBtn }}" hint-placeholder-val="{{ true }}">
+                <div onClick="{{ doRetry }}" style="margin-top:11px; display:inline-block; cursor:pointer; background:#8a5a1a; color:#f7ecd2; font-family:'Archivo Black',sans-serif; font-size:11px; letter-spacing:.05em; padding:9px 14px;" style-active="transform:translate(1px,1px);">{{ retryLabel }}</div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <p style="font-family:'Caveat',cursive; font-weight:700; font-size:21px; color:#7a4a3a; margin:24px 0 0; transform:rotate(-.5deg);">Now go. Pass it on. ♪</p>
+          <div onClick="{{ makeAnother }}" style="margin:14px 0 0; font-family:'Archivo',sans-serif; font-weight:800; font-size:14px; color:#1c1813; cursor:pointer; border-bottom:2px solid var(--accent,#b5402a); display:inline-block;">make another tape</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ FESTIVAL MODE ============ -->
+      <sc-if value="{{ isFestival }}" hint-placeholder-val="{{ true }}">
+        <div style="">
+          <div style="background:#1c1813; padding:8px 16px; transform:rotate(-1deg); width:fit-content; box-shadow:3px 3px 0 var(--accent,#b5402a);"><span style="font-family:'Permanent Marker',cursive; font-size:24px; color:#f4ecd8;">Festival mode</span></div>
+          <p style="font-family:'Caveat',cursive; font-weight:600; font-size:20px; color:#7a4a3a; margin:14px 0 16px;">One big tape for the whole lineup.</p>
+
+          <div style="display:flex; gap:8px;">
+            <input value="{{ festQuery }}" onInput="{{ onFestQuery }}" onKeyDown="{{ onFestKey }}" placeholder="festival or venue…" style="flex:1; font-family:'Courier Prime',monospace; font-size:15px; padding:13px 14px; background:#fbf6e9; border:1.5px solid #cdbb8f; border-radius:2px; color:#231f1a; outline:none;" style-focus="border-color:var(--accent,#b5402a);">
+            <div onClick="{{ doFestSearch }}" style="display:flex; align-items:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:14px; padding:0 18px; cursor:pointer; box-shadow:3px 3px 0 var(--accent,#b5402a);" style-active="transform:translate(2px,2px); box-shadow:1px 1px 0 var(--accent,#b5402a);">GO</div>
+          </div>
+
+          <sc-if value="{{ festSearched }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:22px;">
+              <div style="font-family:'Archivo',sans-serif; font-weight:800; font-size:19px; color:#1c1813;">{{ festName }}</div>
+              <div style="font-family:'Courier Prime',monospace; font-size:11px; color:#8a8073; margin:3px 0 16px;">{{ festDate }} · {{ festLoc }} · {{ festIncludedCount }} of {{ festTotal }} artists in</div>
+
+              <sc-for list="{{ festArtists }}" as="f" hint-placeholder-count="8">
+                <div onClick="{{ f.onToggle }}" style="display:flex; align-items:center; gap:12px; padding:11px 13px; margin-bottom:8px; cursor:pointer; background:{{ f.bg }}; border:1px solid #ddcca3; opacity:{{ f.opacity }};">
+                  <span style="width:22px; height:22px; flex-shrink:0; border:2px solid #1c1813; background:{{ f.boxBg }}; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-weight:700; font-size:18px; color:#f4ecd8;">{{ f.check }}</span>
+                  <span style="flex:1; font-family:'Archivo',sans-serif; font-weight:700; font-size:15px; color:#1c1813;">{{ f.name }}</span>
+                  <span style="font-family:'Courier Prime',monospace; font-size:10px; color:{{ f.metaColor }};">{{ f.meta }}</span>
+                </div>
+              </sc-for>
+
+              <div style="display:flex; align-items:center; gap:9px; margin-top:6px;">
+                <input value="{{ festAdd }}" onInput="{{ onFestAdd }}" onKeyDown="{{ onFestAddKey }}" placeholder="+ add an artist they missed…" style="flex:1; font-family:'Caveat',cursive; font-weight:600; font-size:19px; padding:8px 12px; background:#fbf6e9; border:1px dashed #cdbb8f; color:#9a7a52; outline:none;">
+                <span onClick="{{ addFestArtist }}" style="cursor:pointer; font-family:'Archivo Black',sans-serif; font-size:13px; color:var(--accent,#b5402a);">ADD</span>
+              </div>
+
+              <div style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.08em; color:#9a8f78; margin:22px 0 9px;">HOW DO YOU WANT IT?</div>
+              <div style="display:flex; gap:10px;">
+                <div onClick="{{ setMerged }}" style="flex:1; cursor:pointer; padding:13px; border:1.5px solid #1c1813; background:{{ mergedBg }}; box-shadow:{{ mergedShadow }};">
+                  <div style="font-family:'Archivo Black',sans-serif; font-size:14px; color:{{ mergedFg }};">ONE BIG TAPE</div>
+                  <div style="font-family:'Courier Prime',monospace; font-size:10px; color:{{ mergedSub }}; margin-top:3px;">everyone, merged</div>
+                </div>
+                <div onClick="{{ setPerArtist }}" style="flex:1; cursor:pointer; padding:13px; border:1.5px solid #1c1813; background:{{ perBg }}; box-shadow:{{ perShadow }};">
+                  <div style="font-family:'Archivo Black',sans-serif; font-size:14px; color:{{ perFg }};">A TAPE EACH</div>
+                  <div style="font-family:'Courier Prime',monospace; font-size:10px; color:{{ perSub }}; margin-top:3px;">one per artist</div>
+                </div>
+              </div>
+
+              <div onClick="{{ createFest }}" style="margin-top:18px; width:100%; text-align:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:18px; padding:16px; transform:rotate(-.6deg); box-shadow:5px 5px 0 var(--accent,#b5402a); cursor:pointer;" style-active="transform:rotate(-.6deg) translate(2px,2px); box-shadow:3px 3px 0 var(--accent,#b5402a);">{{ festCtaLabel }}</div>
+
+              <div onClick="{{ toggleAlso }}" style="display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px 12px; cursor:pointer; background:#fbf6e9; border:1px dashed #cabd9e; border-left:5px solid {{ alsoColor }};">
+                <span style="width:20px; height:20px; flex-shrink:0; border:2px solid #1c1813; background:{{ alsoBoxBg }}; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-weight:700; font-size:17px; color:#f4ecd8;">{{ alsoCheck }}</span>
+                <span style="flex:1; font-family:'Caveat',cursive; font-weight:700; font-size:19px; color:#1c1813;">also create on {{ alsoName }}</span>
+              </div>
+              <div style="text-align:center; font-family:'Courier Prime',monospace; font-size:9px; color:#9a8f78; margin-top:13px; letter-spacing:.06em;">LINEUPS VIA SETLIST.FM · MAY BE PARTIAL</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ============ FESTIVAL RESULT ============ -->
+      <sc-if value="{{ isFestResult }}" hint-placeholder-val="{{ true }}">
+        <div style="">
+          <div style="text-align:center; font-family:'Permanent Marker',cursive; font-size:15px; color:var(--accent,#b5402a); transform:rotate(-1.2deg);">★ {{ festResultHeadline }} ★</div>
+
+          <!-- merged -->
+          <sc-if value="{{ festIsMerged }}" hint-placeholder-val="{{ true }}">
+            <div style="width:312px; margin:18px auto 0; background:#1c1813; border-radius:11px; padding:16px; box-shadow:0 18px 38px -12px rgba(0,0,0,.55); transform:rotate(-1.4deg);">
+              <div style="background:#efe7d5; border-radius:3px; padding:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start;"><span style="font-family:'Permanent Marker',cursive; font-size:19px; color:#1c1813; text-align:left; line-height:1.05;">{{ festName }}</span><span style="font-family:'Permanent Marker',cursive; font-size:12px; color:var(--accent,#b5402a);">MIX</span></div>
+                <div style="font-family:'Courier Prime',monospace; font-size:10px; color:#7a6f5a; margin-top:6px;">{{ festMergedTracks }} songs · {{ festMergedArtists }} artists</div>
+              </div>
+            </div>
+            <div style="text-align:center; margin-top:18px;">
+              <a href="{{ spotifyUrl }}" target="_blank" rel="noopener" style="text-decoration:none; display:inline-flex; align-items:center; gap:10px; background:#1DB954; color:#06371a; font-family:'Archivo Black',sans-serif; font-size:16px; padding:14px 22px; box-shadow:5px 5px 0 #06371a; transform:rotate(-1deg);" style-active="transform:rotate(-1deg) translate(2px,2px); box-shadow:3px 3px 0 #06371a;">▸ Open in Spotify</a>
+            </div>
+          </sc-if>
+
+          <!-- per artist -->
+          <sc-if value="{{ festIsPer }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:18px;">
+              <sc-for list="{{ festPerList }}" as="p" hint-placeholder-count="5">
+                <a href="{{ p.url }}" target="_blank" rel="noopener" style="text-decoration:none; display:flex; align-items:center; gap:13px; background:#fbf6e9; border:1px solid #ddcca3; border-left:5px solid #1DB954; padding:12px 14px; margin-bottom:9px;" style-hover="background:#fff9ec;">
+                  <span style="font-family:'Permanent Marker',cursive; font-size:14px; color:var(--accent,#b5402a); transform:rotate(-4deg);">▸</span>
+                  <span style="flex:1; font-family:'Archivo',sans-serif; font-weight:800; font-size:15px; color:#1c1813;">{{ p.name }}</span>
+                  <span style="font-family:'Courier Prime',monospace; font-size:10px; color:#8a8073;">{{ p.count }} songs</span>
+                </a>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ festHasSkipped }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:22px 0 0; background:#f3e2c2; border:1px dashed #c79a4a; padding:12px 14px;">
+              <div style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.05em; color:#8a5a1a; margin-bottom:6px;">SKIPPED — NO SETLIST DATA YET —</div>
+              <sc-for list="{{ festSkipped }}" as="s" hint-placeholder-count="1">
+                <div style="font-family:'Caveat',cursive; font-weight:600; font-size:19px; color:#8a5a1a;">· {{ s }}</div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <div style="text-align:center; margin-top:26px;">
+            <span onClick="{{ makeAnother }}" style="font-family:'Archivo',sans-serif; font-weight:800; font-size:14px; color:#1c1813; cursor:pointer; border-bottom:2px solid var(--accent,#b5402a);">start over</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ TRANSFER · DIRECTION ============ -->
+      <sc-if value="{{ isTDirection }}" hint-placeholder-val="{{ false }}">
+        <div style="">
+          <div style="background:rgba(214,196,140,.6); padding:8px 16px; transform:rotate(-1deg); width:fit-content; box-shadow:0 1px 0 rgba(0,0,0,.06);"><span style="font-family:'Permanent Marker',cursive; font-size:26px; color:#1c1813;">Dub a playlist</span></div>
+          <p style="font-family:'Caveat',cursive; font-weight:600; font-size:20px; color:#7a4a3a; margin:14px 0 20px;">Copy playlists from one service to the other. Nothing gets deleted.</p>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="background:#fbf6e9; border:1.5px solid #1c1813; border-left:7px solid {{ fromColor }}; padding:13px 15px; box-shadow:3px 3px 0 rgba(0,0,0,.07);">
+              <div style="font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.14em; color:#9a8f78;">FROM</div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:4px;">
+                <span style="font-family:'Archivo Black',sans-serif; font-size:20px; color:#1c1813;">{{ fromName }}</span>
+                <span onClick="{{ connectFrom }}" style="cursor:pointer; font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.05em; color:{{ fromStateColor }};">{{ fromState }}</span>
+              </div>
+              <div style="font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#7a4a3a; margin-top:2px;">{{ fromMeta }}</div>
+            </div>
+
+            <div onClick="{{ swap }}" style="align-self:center; cursor:pointer; display:flex; align-items:center; gap:10px; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:12px; letter-spacing:.08em; padding:10px 18px; transform:rotate(-1.5deg); box-shadow:4px 4px 0 var(--accent,#b5402a);" style-active="transform:rotate(-1.5deg) translate(2px,2px); box-shadow:2px 2px 0 var(--accent,#b5402a);">
+              <span style="font-family:'Caveat',cursive; font-weight:700; font-size:20px; line-height:1;">⇅</span> SWAP
+            </div>
+
+            <div style="background:#fbf6e9; border:1.5px solid #1c1813; border-left:7px solid {{ toColor }}; padding:13px 15px; box-shadow:3px 3px 0 rgba(0,0,0,.07);">
+              <div style="font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.14em; color:#9a8f78;">TO</div>
+              <div style="display:flex; align-items:baseline; justify-content:space-between; margin-top:4px;">
+                <span style="font-family:'Archivo Black',sans-serif; font-size:20px; color:#1c1813;">{{ toName }}</span>
+                <span onClick="{{ connectTo }}" style="cursor:pointer; font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.05em; color:{{ toStateColor }};">{{ toState }}</span>
+              </div>
+              <div style="font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#7a4a3a; margin-top:2px;">{{ toMeta }}</div>
+            </div>
+          </div>
+
+          <div onClick="{{ goPick }}" style="margin-top:24px; width:100%; text-align:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:18px; padding:16px; transform:rotate(-.6deg); box-shadow:5px 5px 0 var(--accent,#b5402a); cursor:pointer; opacity:{{ dirCtaOpacity }};" style-active="transform:rotate(-.6deg) translate(2px,2px); box-shadow:3px 3px 0 var(--accent,#b5402a);">{{ dirCtaLabel }}</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ TRANSFER · PICK PLAYLISTS ============ -->
+      <sc-if value="{{ isTPick }}" hint-placeholder-val="{{ false }}">
+        <div style="">
+          <div style="display:flex; align-items:center; gap:8px; font-family:'Archivo Black',sans-serif; font-size:14px; color:#1c1813;">
+            <span>{{ fromName }}</span><span style="color:var(--accent,#b5402a);">→</span><span>{{ toName }}</span>
+          </div>
+          <div style="background:rgba(214,196,140,.6); padding:7px 16px; transform:rotate(-1deg); width:fit-content; margin-top:10px;"><span style="font-family:'Permanent Marker',cursive; font-size:25px; color:#1c1813;">Pick the tapes</span></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin:16px 0 10px;">
+            <span style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.08em; color:#9a8f78;">{{ selectedCount }} OF {{ playlistTotal }} SELECTED</span>
+            <span onClick="{{ toggleAll }}" style="cursor:pointer; font-family:'Archivo',sans-serif; font-weight:800; font-size:12px; color:#1c1813; border-bottom:2px solid var(--accent,#b5402a);">{{ toggleAllLabel }}</span>
+          </div>
+
+          <sc-for list="{{ playlists }}" as="pl" hint-placeholder-count="6">
+            <div onClick="{{ pl.onToggle }}" style="display:flex; align-items:center; gap:12px; padding:11px 13px; margin-bottom:8px; cursor:pointer; background:{{ pl.bg }}; border:1px solid #ddcca3;">
+              <span style="width:22px; height:22px; flex-shrink:0; border:2px solid #1c1813; background:{{ pl.boxBg }}; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-weight:700; font-size:18px; color:#f4ecd8;">{{ pl.check }}</span>
+              <span style="flex:1; min-width:0;">
+                <span style="display:block; font-family:'Archivo',sans-serif; font-weight:700; font-size:15px; color:#1c1813; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ pl.name }}</span>
+                <span style="display:block; font-family:'Courier Prime',monospace; font-size:10px; color:#8a8073; margin-top:2px;">{{ pl.meta }}</span>
+              </span>
+            </div>
+          </sc-for>
+
+          <div onClick="{{ startTransfer }}" style="margin-top:18px; width:100%; text-align:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:18px; padding:16px; transform:rotate(-.7deg); box-shadow:5px 5px 0 var(--accent,#b5402a); cursor:pointer; opacity:{{ moveCtaOpacity }};" style-active="transform:rotate(-.7deg) translate(2px,2px); box-shadow:3px 3px 0 var(--accent,#b5402a);">{{ moveCtaLabel }}</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ TRANSFER · PROGRESS + RESULT ============ -->
+      <sc-if value="{{ isTRun }}" hint-placeholder-val="{{ false }}">
+        <div style="">
+          <div style="font-family:'Permanent Marker',cursive; font-size:15px; color:var(--accent,#b5402a); transform:rotate(-1.2deg);">{{ runHeadline }}</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:12px; font-family:'Archivo Black',sans-serif; font-size:13px; color:#1c1813;">
+            <span>{{ fromName }}</span><span style="color:var(--accent,#b5402a);">→</span><span>{{ toName }}</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="3">
+              <div style="background:#fbf6e9; border:1px solid #ddcca3; border-left:5px solid {{ j.barColor }}; padding:11px 13px; margin-bottom:9px;">
+                <div style="display:flex; align-items:baseline; gap:10px;">
+                  <span style="flex:1; min-width:0; font-family:'Archivo',sans-serif; font-weight:700; font-size:14px; color:#1c1813; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ j.name }}</span>
+                  <span style="font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.05em; color:{{ j.statusColor }};">{{ j.status }}</span>
+                </div>
+                <div style="height:6px; margin-top:9px; background:#e7d9b4;">
+                  <div style="height:6px; width:{{ j.pct }}; background:{{ j.barColor }};"></div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ runDone }}" hint-placeholder-val="{{ false }}">
+            <div style="">
+              <div style="margin-top:8px; font-family:'Caveat',cursive; font-weight:700; font-size:23px; color:#1c1813;">{{ runSummary }}</div>
+
+              <sc-if value="{{ runHasMissed }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:16px 0 0; background:#f3e2c2; border:1px dashed #c79a4a; padding:13px 14px;">
+                  <div style="font-family:'Courier Prime',monospace; font-size:11px; letter-spacing:.06em; color:#8a5a1a; margin-bottom:9px;">{{ missHeader }}</div>
+
+                  <sc-if value="{{ showFixed }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                      <sc-for list="{{ fixedRows }}" as="f" hint-placeholder-count="2">
+                        <div style="display:flex; gap:10px; align-items:flex-start; background:#f8eed6; border-left:4px solid #6a8f4a; padding:8px 10px;">
+                          <span style="flex:1; min-width:0;">
+                            <span style="display:block; font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#a08a63; text-decoration:line-through;">{{ f.title }}</span>
+                            <span style="display:block; font-family:'Archivo',sans-serif; font-weight:700; font-size:13px; color:#1c1813; margin-top:1px;">↳ {{ f.name }}</span>
+                            <span style="display:block; font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.03em; color:#8a8073; margin-top:2px;">{{ f.meta }} · {{ f.how }}</span>
+                          </span>
+                          <span onClick="{{ f.onUndo }}" style="cursor:pointer; flex-shrink:0; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px; color:#8a5a1a; border-bottom:2px solid #c79a4a; padding-bottom:1px;">undo</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ showMissing }}" hint-placeholder-val="{{ true }}">
+                    <div style="">
+                      <sc-if value="{{ isRetried }}" hint-placeholder-val="{{ false }}">
+                        <div style="font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.09em; color:#a8763a; margin-bottom:7px;">{{ missingLabel }}</div>
+                      </sc-if>
+                      <sc-for list="{{ missRows }}" as="m" hint-placeholder-count="3">
+                        <div style="border-top:1px dashed #d8b878; padding:8px 0 2px;">
+                          <div onClick="{{ m.onExpand }}" style="display:flex; gap:8px; align-items:baseline; cursor:pointer;">
+                            <span style="flex:1; min-width:0; font-family:'Caveat',cursive; font-weight:600; font-size:19px; color:#8a5a1a; line-height:1.25;">· {{ m.title }}</span>
+                            <span style="flex-shrink:0; font-family:'Courier Prime',monospace; font-size:9px; letter-spacing:.05em; color:#a8763a;">{{ m.action }}</span>
+                          </div>
+                          <sc-if value="{{ m.open }}" hint-placeholder-val="{{ false }}">
+                            <div style="margin:8px 0 8px;">
+                              <sc-for list="{{ m.candidates }}" as="c" hint-placeholder-count="2">
+                                <div onClick="{{ c.onPick }}" style="display:flex; gap:10px; align-items:center; cursor:pointer; background:#fff9ec; border:1px solid #ddcca3; padding:9px 11px; margin-bottom:6px;" style-hover="border-color:#8a5a1a;">
+                                  <span style="flex:1; min-width:0;">
+                                    <span style="display:block; font-family:'Archivo',sans-serif; font-weight:700; font-size:13px; color:#1c1813; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ c.name }}</span>
+                                    <span style="display:block; font-family:'Courier Prime',monospace; font-size:9px; color:#8a8073; margin-top:2px;">{{ c.meta }}</span>
+                                  </span>
+                                  <span style="flex-shrink:0; font-family:'Courier Prime',monospace; font-size:8px; letter-spacing:.08em; color:#7a4a3a; border:1px solid #cabd9e; padding:3px 5px;">{{ c.tag }}</span>
+                                </div>
+                              </sc-for>
+                              <sc-if value="{{ m.none }}" hint-placeholder-val="{{ false }}">
+                                <div style="background:#f8eed6; border:1px solid #ddcca3; padding:10px 11px;">
+                                  <div style="font-family:'Caveat',cursive; font-weight:600; font-size:17px; color:#7a4a3a; line-height:1.3;">Nothing by this artist on {{ m.dest }} matches. It's probably not on there at all.</div>
+                                  <div onClick="{{ m.onCopy }}" style="margin-top:8px; display:inline-block; cursor:pointer; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px; letter-spacing:.03em; color:#8a5a1a; border:1.5px solid #8a5a1a; padding:6px 10px;" style-active="transform:translate(1px,1px);">{{ m.copyLabel }}</div>
+                                </div>
+                              </sc-if>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ showRetryBtn }}" hint-placeholder-val="{{ true }}">
+                    <div onClick="{{ doRetry }}" style="margin-top:11px; display:inline-block; cursor:pointer; background:#8a5a1a; color:#f7ecd2; font-family:'Archivo Black',sans-serif; font-size:11px; letter-spacing:.05em; padding:9px 14px;" style-active="transform:translate(1px,1px);">{{ retryLabel }}</div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <div onClick="{{ moveMore }}" style="margin-top:22px; font-family:'Archivo',sans-serif; font-weight:800; font-size:14px; color:#1c1813; cursor:pointer; border-bottom:2px solid var(--accent,#b5402a); display:inline-block;">move more playlists</div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+    </div>
+
+    <!-- ============ CONNECT SHEET (deferred auth) ============ -->
+    <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; inset:0; z-index:20; background:rgba(28,24,19,.72); display:flex; align-items:flex-end;">
+        <div style="width:100%; background:#f4ecd8; border-top:3px solid #1c1813; padding:20px 22px 26px; box-shadow:0 -18px 40px -12px rgba(0,0,0,.5); animation:fadeup .18s ease-out;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div style="font-family:'Archivo Black',sans-serif; font-size:22px; line-height:1.05; color:#1c1813;">{{ sheetTitle }}</div>
+            <div onClick="{{ closeSheet }}" style="cursor:pointer; font-family:'Caveat',cursive; font-weight:700; font-size:24px; color:#7a4a3a; line-height:1;">✕</div>
+          </div>
+          <div style="font-family:'Caveat',cursive; font-weight:600; font-size:19px; color:#7a4a3a; margin:6px 0 16px;">{{ sheetSub }}</div>
+
+          <sc-for list="{{ sheetRows }}" as="s" hint-placeholder-count="1">
+            <div onClick="{{ s.onToggle }}" style="display:flex; align-items:center; gap:12px; padding:13px 14px; margin-bottom:9px; cursor:pointer; background:{{ s.bg }}; border:1.5px solid #1c1813; border-left:7px solid {{ s.color }}; box-shadow:{{ s.shadow }};">
+              <span style="width:22px; height:22px; flex-shrink:0; border:2px solid #1c1813; background:{{ s.boxBg }}; display:flex; align-items:center; justify-content:center; font-family:'Caveat',cursive; font-weight:700; font-size:18px; color:#f4ecd8;">{{ s.check }}</span>
+              <span style="flex:1;">
+                <span style="display:block; font-family:'Archivo Black',sans-serif; font-size:16px; color:#1c1813;">{{ s.name }}</span>
+                <span style="display:block; font-family:'Courier Prime',monospace; font-size:10px; letter-spacing:.04em; color:#8a8073; margin-top:2px;">{{ s.sub }}</span>
+              </span>
+            </div>
+          </sc-for>
+
+          <div onClick="{{ confirmSheet }}" style="margin-top:12px; width:100%; text-align:center; background:#1c1813; color:#f4ecd8; font-family:'Archivo Black',sans-serif; font-size:18px; padding:16px; box-shadow:5px 5px 0 var(--accent,#b5402a); cursor:pointer; opacity:{{ sheetCtaOpacity }};" style-active="transform:translate(2px,2px); box-shadow:3px 3px 0 var(--accent,#b5402a);">{{ sheetCtaLabel }}</div>
+          <div style="text-align:center; font-family:'Courier Prime',monospace; font-size:9px; color:#9a8f78; margin-top:12px; letter-spacing:.05em;">WE ONLY ASK TO CREATE PLAYLISTS · NOTHING IS STORED</div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:468,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#b5402a&quot;,&quot;options&quot;:[&quot;#b5402a&quot;,&quot;#1c6b5a&quot;,&quot;#8a4a86&quot;,&quot;#c07a1a&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;grain&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;festivalDefault&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;merged&quot;,&quot;per_artist&quot;],&quot;default&quot;:&quot;merged&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;landing&quot;,&quot;tDirection&quot;],&quot;default&quot;:&quot;landing&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;preconnected&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;none&quot;,&quot;spotify&quot;,&quot;apple&quot;,&quot;both&quot;],&quot;default&quot;:&quot;none&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+class Component extends DCLogic {
+  setlistsFor(name) {
+    return [
+      { date: "23 JUN 2017", event: "Glastonbury Festival", loc: "Pilton UK", warn: false, songs: [
+        ["Daydreaming","6:24"],["Desert Island Disk","4:12"],["Ful Stop","6:08"],["15 Step","4:00"],
+        ["Myxomatosis","4:30"],["Lucky","4:19"],["The Gloaming","3:12"],["Pyramid Song","4:49"],
+        ["Everything in Its Right Place","4:11"],["Idioteque","5:08"],["No Surprises","3:48"],
+        ["Karma Police","4:21"],["Creep","3:58"],["Paranoid Android","6:23"]
+      ]},
+      { date: "14 APR 2017", event: "Coachella", loc: "Indio US", warn: false, songs: [
+        ["Daydreaming","6:24"],["Desert Island Disk","4:12"],["Ful Stop","6:08"],["15 Step","4:00"],
+        ["Lucky","4:19"],["Airbag","4:44"],["Videotape","4:40"],["Everything in Its Right Place","4:11"],
+        ["Idioteque","5:08"],["No Surprises","3:48"],["Karma Police","4:21"],["Fake Plastic Trees","4:50"]
+      ]},
+      { date: "08 JUL 2016", event: "Optimus Alive", loc: "Lisbon PT", warn: true, songs: [
+        ["Burn the Witch","3:40"],["Morning Mr Magpie","4:41"],["Lotus Flower","5:01"],
+        ["The National Anthem","5:50"],["Bodysnatchers","4:02"]
+      ]}
+    ];
+  }
+  notFound = ["The Gloaming","Myxomatosis","Morning Mr Magpie","Videotape"];
+
+  defaultFest() {
+    return {
+      name: "Primavera Sound 2024", date: "30 MAY 2024", loc: "Barcelona ES",
+      artists: [
+        { name: "Lana Del Rey", include: true, count: 6 },
+        { name: "The National", include: true, count: 5 },
+        { name: "Pulp", include: true, count: 5 },
+        { name: "PJ Harvey", include: true, count: 4 },
+        { name: "Mitski", include: true, count: 5 },
+        { name: "FKA twigs", include: true, count: 4 },
+        { name: "Bikini Kill", include: true, count: 0, noData: true },
+        { name: "Justice", include: true, count: 5 }
+      ]
+    };
+  }
+
+  PROV = {
+    spotify: { key: "spotify", name: "Spotify", color: "#1DB954", sub: "playlists · liked songs" },
+    apple:   { key: "apple",   name: "Apple Music", color: "#d9304a", sub: "library playlists" }
+  };
+  appleMissing = ["Ful Stop", "Desert Island Disk"];
+  // destination-side catalog, same artist only. `auto` = loosened query resolved it unambiguously.
+  CATALOG = {
+    "The Gloaming": { auto: { name: "The Gloaming", album: "Hail to the Thief", year: "2003", dur: "3:32", tag: "STUDIO" } },
+    "Myxomatosis": { auto: { name: "Myxomatosis (Judge, Jury & Executioner)", album: "Hail to the Thief", year: "2003", dur: "3:38", tag: "STUDIO" } },
+    "Desert Island Disk": { auto: { name: "Desert Island Disk", album: "A Moon Shaped Pool", year: "2016", dur: "3:44", tag: "STUDIO" } },
+    "Weird Fishes / Arpeggi": { auto: { name: "Weird Fishes/ Arpeggi", album: "In Rainbows", year: "2007", dur: "5:18", tag: "STUDIO" } },
+    "Untitled #4": { auto: { name: "Like Spinning Plates (Untitled #4)", album: "Amnesiac", year: "2001", dur: "3:57", tag: "STUDIO" } },
+    "Morning Mr Magpie": { candidates: [
+      { name: "Morning Mr Magpie", album: "The King of Limbs", year: "2011", dur: "4:41", tag: "STUDIO" },
+      { name: "Morning Mr Magpie", album: "TKOL RMX 1234567", year: "2011", dur: "6:02", tag: "REMIX" },
+      { name: "Morning Mr Magpie", album: "Live in Nîmes", year: "2012", dur: "5:10", tag: "LIVE" }
+    ] },
+    "Videotape": { candidates: [
+      { name: "Videotape", album: "In Rainbows", year: "2007", dur: "4:39", tag: "STUDIO" },
+      { name: "Videotape", album: "In Rainbows — Live", year: "2008", dur: "4:52", tag: "LIVE" }
+    ] },
+    "Ful Stop": { candidates: [
+      { name: "Ful Stop", album: "A Moon Shaped Pool", year: "2016", dur: "6:08", tag: "STUDIO" },
+      { name: "Ful Stop", album: "Live in Berlin", year: "2018", dur: "6:41", tag: "LIVE" }
+    ] },
+    "Kinetic": { candidates: [
+      { name: "Kinetic", album: "Pyramid Song EP", year: "2001", dur: "4:04", tag: "B-SIDE" }
+    ] },
+    "Cuttooth": { candidates: [
+      { name: "Cuttooth", album: "Knives Out EP", year: "2001", dur: "5:05", tag: "B-SIDE" }
+    ] },
+    "Sleepwalking (demo)": { candidates: [
+      { name: "Sleepwalking", album: "Single", year: "2019", dur: "3:12", tag: "STUDIO" }
+    ] }
+    // "Live at Pukkelpop (bootleg)" and "Untitled sketch" resolve to nothing — the no-candidates case
+  };
+  libraries = {
+    spotify: [
+      { id: "s1", name: "Late night drives", n: 42, missing: ["Weird Fishes / Arpeggi"] },
+      { id: "s2", name: "Glasto 2024 warmup", n: 18, missing: [] },
+      { id: "s3", name: "Radiohead deep cuts", n: 34, missing: ["Kinetic", "Cuttooth"] },
+      { id: "s4", name: "Sunday coffee", n: 25, missing: [] },
+      { id: "s5", name: "Gym / loud", n: 60, missing: ["Untitled #4"] },
+      { id: "s6", name: "Primavera lineup mix", n: 88, missing: [] }
+    ],
+    apple: [
+      { id: "a1", name: "Recently added mix", n: 51, missing: ["Live at Pukkelpop (bootleg)"] },
+      { id: "a2", name: "Road trip 2025", n: 36, missing: [] },
+      { id: "a3", name: "Slow ones", n: 22, missing: ["Sleepwalking (demo)", "Untitled sketch"] },
+      { id: "a4", name: "Festival warmups", n: 47, missing: [] },
+      { id: "a5", name: "Kitchen dancing", n: 29, missing: [] }
+    ]
+  };
+
+  state = {
+    screen: this.props.startScreen || "landing",
+    connected: { spotify: ["spotify", "both"].indexOf(this.props.preconnected) > -1, apple: ["apple", "both"].indexOf(this.props.preconnected) > -1 },
+    also: this.props.preconnected === "both",
+    retried: false, picked: {}, undone: {}, expanded: null, copied: null,
+    primaryOverride: this.props.preconnected === "apple" ? "apple" : null,
+    pendingAction: "tape",
+    sheetOpen: false,
+    from: "spotify", to: "apple",
+    selected: {}, jobs: null, tick: null,
+    query: "", searched: false,
+    artistName: "", sets: [], selIdx: 0, tracks: [], manual: "",
+    result: null,
+    festQuery: "", festSearched: false, fest: null, festAdd: "",
+    festMode: this.props.festivalDefault || "merged", festResult: null
+  };
+
+  go(screen) { this.setState({ screen }); window.scrollTo(0, 0); }
+
+  loadSet(sets, i) {
+    return sets[i].songs.map((s, k) => ({ id: i + "-" + k + "-" + s[0], title: s[0], dur: s[1], removed: false }));
+  }
+  pickArtist(name) {
+    const sets = this.setlistsFor(name);
+    this.setState({ artistName: name, sets, selIdx: 0, tracks: this.loadSet(sets, 0), screen: "setlist" });
+    window.scrollTo(0, 0);
+  }
+  selectSet(i) { this.setState({ selIdx: i, tracks: this.loadSet(this.state.sets, i) }); }
+  toggleTrack(id) { this.setState(s => ({ tracks: s.tracks.map(t => t.id === id ? { ...t, removed: !t.removed } : t) })); }
+  addManualTrack() {
+    const t = this.state.manual.trim(); if (!t) return;
+    this.setState(s => ({ tracks: [...s.tracks, { id: "m-" + Date.now(), title: t, dur: "—", removed: false, manual: true }], manual: "" }));
+  }
+  primary() {
+    const s = this.state;
+    if (s.primaryOverride) return s.primaryOverride;
+    if (s.connected.apple && !s.connected.spotify) return "apple";
+    return "spotify";
+  }
+  other() { return this.primary() === "spotify" ? "apple" : "spotify"; }
+  activeTargets() {
+    const t = [this.primary()];
+    if (this.state.also) t.push(this.other());
+    return t;
+  }
+  needsConnect() { return this.activeTargets().filter(k => !this.state.connected[k]); }
+
+  requestTape() {
+    if (this.needsConnect().length === 0) { this.makeTape(); return; }
+    this.setState({ sheetOpen: true, pendingAction: "tape" });
+  }
+  toggleAlso() { this.setState(s => ({ also: !s.also })); }
+  toggleConnect(k, keepSheet) {
+    this.setState(s => ({
+      connected: { ...s.connected, [k]: !s.connected[k] },
+      sheetOpen: keepSheet ? true : s.sheetOpen
+    }));
+  }
+  connectAll(keys) {
+    this.setState(s => {
+      const c = { ...s.connected };
+      keys.forEach(k => { c[k] = true; });
+      return { connected: c, sheetOpen: true };
+    });
+  }
+  sheetKeys() {
+    const a = this.state.pendingAction;
+    if (a === "pick" || a === "move") return [this.state.from, this.state.to];
+    return this.activeTargets();
+  }
+  runPending() {
+    const a = this.state.pendingAction;
+    this.setState({ sheetOpen: false });
+    if (a === "fest") this.runFest();
+    else if (a === "pick") this.go("tPick");
+    else if (a === "move") this.startTransfer();
+    else this.makeTape();
+  }
+  confirmSheet() {
+    const pending = this.sheetKeys().filter(k => !this.state.connected[k]);
+    if (pending.length) { this.connectAll(pending); setTimeout(() => this.runPending(), 420); return; }
+    this.runPending();
+  }
+  requestPick() {
+    const need = [this.state.from, this.state.to].filter(k => !this.state.connected[k]);
+    if (need.length) { this.setState({ sheetOpen: true, pendingAction: "pick" }); return; }
+    this.go("tPick");
+  }
+  requestMove() {
+    if (!this.libraries[this.state.from].filter(p => this.state.selected[p.id]).length) return;
+    const need = [this.state.from, this.state.to].filter(k => !this.state.connected[k]);
+    if (need.length) { this.setState({ sheetOpen: true, pendingAction: "move" }); return; }
+    this.startTransfer();
+  }
+
+  makeTape() {
+    const kept = this.state.tracks.filter(t => !t.removed);
+    const per = this.activeTargets().map(k => {
+      const list = k === "spotify" ? this.notFound : this.appleMissing;
+      const miss = kept.filter(x => list.indexOf(x.title) > -1).map(x => x.title);
+      return { key: k, matched: kept.length - miss.length, unmatched: miss };
+    });
+    this.setState({ result: { per, total: kept.length }, sheetOpen: false, retried: false, picked: {}, undone: {}, expanded: null, copied: null, screen: "result" });
+    window.scrollTo(0, 0);
+  }
+
+  // ---- transfer
+  swap() { this.setState(s => ({ from: s.to, to: s.from, selected: {}, jobs: null })); }
+  togglePlaylist(id) { this.setState(s => ({ selected: { ...s.selected, [id]: !s.selected[id] } })); }
+  toggleAllPlaylists() {
+    const lib = this.libraries[this.state.from];
+    const all = lib.every(p => this.state.selected[p.id]);
+    const next = {};
+    if (!all) lib.forEach(p => { next[p.id] = true; });
+    this.setState({ selected: next });
+  }
+  startTransfer() {
+    const lib = this.libraries[this.state.from].filter(p => this.state.selected[p.id]);
+    if (!lib.length) return;
+    const jobs = lib.map(p => ({ id: p.id, name: p.name, n: p.n, missing: p.missing }));
+    this.setState({ jobs, startedAt: Date.now(), jobMs: 1300, sheetOpen: false, screen: "tRun" });
+    window.scrollTo(0, 0);
+  }
+  componentWillUnmount() { clearTimeout(this._raf); }
+  doRetry() { this.setState({ retried: true, expanded: null }); }
+  pickFix(title, c) {
+    this.setState(s => {
+      const undone = { ...s.undone }; delete undone[title];
+      return { picked: { ...s.picked, [title]: c }, undone, expanded: null };
+    });
+  }
+  undoFix(title) {
+    this.setState(s => {
+      const picked = { ...s.picked }; delete picked[title];
+      return { picked, undone: { ...s.undone, [title]: true }, expanded: title };
+    });
+  }
+  copyTitle(t) {
+    try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {}
+    this.setState({ copied: t });
+  }
+  resolve(title) { return this.CATALOG[title] || {}; }
+
+  doFestSearch() { this.setState({ festSearched: true, fest: this.state.fest || this.defaultFest() }); }
+  toggleFest(i) { this.setState(s => ({ fest: { ...s.fest, artists: s.fest.artists.map((a, k) => k === i ? { ...a, include: !a.include } : a) } })); }
+  addFestArtist() {
+    const n = this.state.festAdd.trim(); if (!n) return;
+    this.setState(s => ({ fest: { ...s.fest, artists: [...s.fest.artists, { name: n, include: true, count: 5, manual: true }] }, festAdd: "" }));
+  }
+  createFest() {
+    if (this.needsConnect().length) { this.setState({ sheetOpen: true, pendingAction: "fest" }); return; }
+    this.runFest();
+  }
+  runFest() {
+    const inc = this.state.fest.artists.filter(a => a.include);
+    const withData = inc.filter(a => !a.noData);
+    const skipped = inc.filter(a => a.noData).map(a => a.name);
+    this.setState({ festResult: { withData, skipped, mode: this.state.festMode }, sheetOpen: false, screen: "festResult" });
+    window.scrollTo(0, 0);
+  }
+
+  durToSec(d) { if (d === "—") return 0; const p = d.split(":"); return (+p[0]) * 60 + (+p[1]); }
+  fmt(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m + ":" + String(s).padStart(2, "0"); }
+
+  renderVals() {
+    const st = this.state;
+    const accent = this.props.accent || "#b5402a";
+    const grainOpacity = this.props.grain === false ? "0" : ".5";
+    const tapeMode = ["tDirection", "tPick", "tRun"].indexOf(st.screen) === -1;
+
+    // ---- search results
+    const results = [
+      { name: "Radiohead", dis: "English rock band · Oxford, 1985" },
+      { name: "Radio Birdman", dis: "Australian rock band · Sydney" },
+      { name: "Radiator Hospital", dis: "American indie / lo-fi" },
+      { name: "The Radio Dept.", dis: "Swedish dream pop" }
+    ].map(a => ({ ...a, onPick: () => this.pickArtist(a.name) }));
+
+    // ---- setlist tabs
+    const setlistTabs = st.sets.map((s, i) => {
+      const on = i === st.selIdx;
+      return { event: s.event, date: s.date, loc: s.loc, onSelect: () => this.selectSet(i),
+        bg: on ? "#1c1813" : "#fbf6e9", fg: on ? "#f4ecd8" : "#1c1813",
+        shadow: on ? "3px 3px 0 " + accent : "none" };
+    });
+    const curSet = st.sets[st.selIdx] || { warn: false, songs: [] };
+
+    // ---- tracks
+    let n = 0;
+    const visibleTracks = st.tracks.map(t => {
+      if (!t.removed) n++;
+      return { title: t.title, dur: t.dur,
+        numLabel: t.removed ? "—" : (n < 10 ? "0" + n : "" + n) + ".",
+        titleColor: t.removed ? "#b6a98a" : "#1c1813",
+        strike: t.removed ? "line-through" : "none",
+        icon: t.removed ? "↩" : "✗", iconColor: t.removed ? accent : "#a89c80",
+        onToggle: () => this.toggleTrack(t.id) };
+    });
+    const kept = st.tracks.filter(t => !t.removed);
+    const totalSec = kept.reduce((a, t) => a + this.durToSec(t.dur), 0);
+
+    // ---- festival
+    const fest = st.fest || { name: "", date: "", loc: "", artists: [] };
+    const festArtists = fest.artists.map((a, i) => ({
+      name: a.name, onToggle: () => this.toggleFest(i),
+      bg: a.include ? "#fbf6e9" : "#efe7d3", opacity: a.include ? "1" : ".5",
+      boxBg: a.include ? "#1c1813" : "transparent", check: a.include ? "✓" : "",
+      meta: a.noData ? "no setlist yet" : (a.manual ? "added" : a.count + " songs"),
+      metaColor: a.noData ? "#b5402a" : "#8a8073"
+    }));
+    const festIncludedCount = fest.artists.filter(a => a.include).length;
+    const merged = st.festMode === "merged";
+    const mBtn = (on) => ({ bg: on ? "#1c1813" : "#fbf6e9", fg: on ? "#f4ecd8" : "#1c1813",
+      sub: on ? "#cabd9e" : "#8a8073", shadow: on ? "4px 4px 0 " + accent : "none" });
+    const m = mBtn(merged), p = mBtn(!merged);
+
+    // ---- festival result
+    const fr = st.festResult || { withData: [], skipped: [], mode: "merged" };
+    const festMergedTracks = fr.withData.reduce((a, x) => a + (x.count || 0), 0);
+    const festPerList = fr.withData.map(a => ({ name: a.name, count: a.count, url: "https://open.spotify.com/playlist/demo" }));
+
+    // ---- providers / connections
+    const P = this.PROV;
+    const conn = st.connected;
+    const connCount = (conn.spotify ? 1 : 0) + (conn.apple ? 1 : 0);
+    const providerRows = ["spotify", "apple"].map(k => ({
+      name: P[k].name, color: P[k].color,
+      stateLabel: conn[k] ? "CONNECTED ✓" : "TAP TO CONNECT",
+      stateColor: conn[k] ? "#3a7a45" : "#9a8f78",
+      onToggle: () => this.toggleConnect(k)
+    }));
+    const primaryKey = this.primary(), otherKey = this.other();
+    const activeKeys = st.also ? [primaryKey, otherKey] : [primaryKey];
+    const isTransferSheet = st.pendingAction === "pick" || st.pendingAction === "move";
+    const sheetKeys = isTransferSheet ? [st.from, st.to] : activeKeys;
+    const sheetRows = sheetKeys.map(k => {
+      const on = conn[k];
+      return { name: P[k].name, color: P[k].color, onToggle: () => this.toggleConnect(k, true),
+        sub: on ? "connected ✓" : "tap to connect",
+        bg: on ? "#fff9ec" : "#efe7d3", boxBg: on ? "#1c1813" : "transparent",
+        check: on ? "✓" : "", shadow: on ? "4px 4px 0 " + accent : "none" };
+    });
+    const pendingConnects = sheetKeys.filter(k => !conn[k]).length;
+    const transferReady = conn[st.from] && conn[st.to];
+
+    // ---- result cards
+    const res = st.result && st.result.per ? st.result : { per: [], total: 0 };
+    const resultCards = res.per.map(r => ({
+      name: P[r.key].name, color: P[r.key].color, count: r.matched + " songs",
+      sub: r.unmatched.length ? r.unmatched.length + " couldn't be matched" : "all songs found",
+      url: r.key === "spotify" ? "https://open.spotify.com/playlist/demo" : "https://music.apple.com/playlist/demo",
+      cta: "Open in " + P[r.key].name
+    }));
+    const resUnmatched = [];
+    res.per.forEach(r => r.unmatched.forEach(t => resUnmatched.push({ title: t, destKey: r.key, where: "NOT ON " + P[r.key].name.toUpperCase() })));
+
+    // ---- transfer
+    const fromP = P[st.from], toP = P[st.to];
+    const lib = this.libraries[st.from];
+    const selectedIds = lib.filter(p => st.selected[p.id]);
+    const playlists = lib.map(p => {
+      const on = !!st.selected[p.id];
+      return { name: p.name, meta: p.n + " songs", onToggle: () => this.togglePlaylist(p.id),
+        bg: on ? "#fff9ec" : "#efe7d3", boxBg: on ? "#1c1813" : "transparent", check: on ? "✓" : "" };
+    });
+    const allSelected = lib.length > 0 && selectedIds.length === lib.length;
+    const jobsRaw = st.jobs || [];
+    const jobMs = st.jobMs || 1300;
+    const elapsed = st.startedAt ? Date.now() - st.startedAt : 0;
+    if (st.startedAt && jobsRaw.length && elapsed < jobsRaw.length * jobMs + 400) {
+      clearTimeout(this._raf);
+      this._raf = setTimeout(() => this.setState({ now: Date.now() }), 150);
+    }
+    const jobs = jobsRaw.map((j, i) => {
+      const raw = (elapsed - i * jobMs) / jobMs;
+      const pct = Math.max(0, Math.min(100, Math.round(raw * 100)));
+      const done = pct >= 100;
+      const missing = st.retried ? [] : j.missing;
+      return { name: j.name, pct: pct + "%",
+        status: done ? (j.n - missing.length) + " / " + j.n + " MOVED" : (pct > 0 ? "MOVING… " + pct + "%" : "QUEUED"),
+        statusColor: done ? "#3a7a45" : "#8a8073",
+        barColor: done ? "#3a7a45" : toP.color };
+    });
+    const runDone = jobsRaw.length > 0 && elapsed >= jobsRaw.length * jobMs;
+    const runMissed = [];
+    jobsRaw.forEach(j => j.missing.forEach(t => runMissed.push({ title: t, destKey: st.to, from: j.name.toUpperCase() })));
+    const movedBase = jobsRaw.reduce((a, j) => a + j.n - j.missing.length, 0);
+
+    // ---- unmatched resolution (retry → auto-fix pass → manual pick)
+    const missSource = st.screen === "result" ? resUnmatched : runMissed;
+    const fixedRows = [], missRows = [];
+    missSource.forEach(m => {
+      if (!st.retried) {
+        missRows.push({ title: m.title, dest: P[m.destKey].name, open: false, action: m.where || m.from || "",
+          none: false, candidates: [], copyLabel: "", onExpand: () => {}, onCopy: () => {} });
+        return;
+      }
+      const info = this.resolve(m.title);
+      const pick = st.picked[m.title];
+      if (pick) {
+        fixedRows.push({ title: m.title, destKey: m.destKey, name: pick.name, how: "YOU PICKED",
+          meta: pick.album + " · " + pick.year + " · " + pick.dur, onUndo: () => this.undoFix(m.title) });
+        return;
+      }
+      if (info.auto && !st.undone[m.title]) {
+        fixedRows.push({ title: m.title, destKey: m.destKey, name: info.auto.name, how: "AUTO-MATCHED",
+          meta: info.auto.album + " · " + info.auto.year + " · " + info.auto.dur, onUndo: () => this.undoFix(m.title) });
+        return;
+      }
+      let cands = (info.candidates || []).slice();
+      if (st.undone[m.title] && info.auto) cands.push(info.auto);
+      const open = st.expanded === m.title;
+      missRows.push({
+        title: m.title, dest: P[m.destKey].name, open, none: cands.length === 0,
+        action: open ? "CLOSE ✕" : (cands.length ? cands.length + (cands.length === 1 ? " VERSION →" : " VERSIONS →") : "NOTHING FOUND →"),
+        copyLabel: st.copied === m.title ? "COPIED ✓" : "COPY TITLE",
+        onCopy: () => this.copyTitle(m.title),
+        onExpand: () => this.setState(s => ({ expanded: s.expanded === m.title ? null : m.title })),
+        candidates: cands.map(c => ({ name: c.name, meta: c.album + " · " + c.year + " · " + c.dur, tag: c.tag,
+          onPick: () => this.pickFix(m.title, c) }))
+      });
+    });
+    const recoveredBy = {};
+    fixedRows.forEach(f => { recoveredBy[f.destKey] = (recoveredBy[f.destKey] || 0) + 1; });
+    resultCards.forEach((card, i) => {
+      const k = res.per[i].key, gained = recoveredBy[k] || 0;
+      const total = res.per[i].matched + gained, left = res.per[i].unmatched.length - gained;
+      card.count = total + " songs";
+      card.sub = left > 0 ? left + " couldn't be matched" : (gained ? "all songs found after retry" : "all songs found");
+    });
+    const movedTotal = movedBase + (recoveredBy[st.to] || 0);
+
+    return {
+      accent, grainOpacity,
+      isLanding: st.screen === "landing", isSearch: st.screen === "search",
+      isSetlist: st.screen === "setlist", isResult: st.screen === "result",
+      isFestival: st.screen === "festival", isFestResult: st.screen === "festResult",
+      isTDirection: st.screen === "tDirection", isTPick: st.screen === "tPick", isTRun: st.screen === "tRun",
+
+      // tabs
+      tabTape: () => this.go("landing"),
+      tabMove: () => this.go("tDirection"),
+      tapeTabBg: tapeMode ? "#1c1813" : "#fbf6e9", tapeTabFg: tapeMode ? "#f4ecd8" : "#1c1813",
+      tapeTabShadow: tapeMode ? "3px 3px 0 " + accent : "none",
+      moveTabBg: tapeMode ? "#fbf6e9" : "#1c1813", moveTabFg: tapeMode ? "#1c1813" : "#f4ecd8",
+      moveTabShadow: tapeMode ? "none" : "3px 3px 0 " + accent,
+
+      // connections
+      providerRows, connectedLabel: connCount === 0 ? "NONE CONNECTED" : connCount + " CONNECTED",
+      connectHint: connCount === 0 ? "You don't have to connect now — we'll ask when the tape is ready." : "Connected. Tapes will be written here.",
+      sheetOpen: st.sheetOpen, sheetRows,
+      closeSheet: () => this.setState({ sheetOpen: false }),
+      sheetTitle: sheetKeys.length === 2
+        ? (isTransferSheet ? "Connect both services" : "Connect both services")
+        : "Connect " + P[sheetKeys[0]].name,
+      sheetSub: isTransferSheet
+        ? "We need both sides to read your playlists and write them across."
+        : (pendingConnects ? "One tap each. We only ask so we can write the playlist." : "All set — nothing is stored after the tape is made."),
+      confirmSheet: () => this.confirmSheet(),
+      sheetCtaOpacity: "1",
+      sheetCtaLabel: (pendingConnects ? "CONNECT & " : "") + (isTransferSheet
+        ? (st.pendingAction === "move" ? "START MOVING →" : "CHOOSE PLAYLISTS →")
+        : (st.pendingAction === "fest" ? "MAKE THE TAPES →" : "MAKE THE TAPE →")),
+
+      // opt-in second target
+      toggleAlso: () => this.toggleAlso(),
+      alsoName: P[otherKey].name, alsoColor: st.also ? P[otherKey].color : "#cabd9e",
+      alsoBoxBg: st.also ? "#1c1813" : "transparent", alsoCheck: st.also ? "✓" : "",
+      makeCtaLabel: st.also ? "MAKE BOTH TAPES →" : "MAKE THE TAPE →",
+
+      // transfer
+      fromName: fromP.name, fromColor: fromP.color, fromMeta: fromP.sub,
+      fromState: conn[st.from] ? "CONNECTED ✓" : "TAP TO CONNECT",
+      fromStateColor: conn[st.from] ? "#3a7a45" : accent,
+      toName: toP.name, toColor: toP.color, toMeta: toP.sub,
+      toState: conn[st.to] ? "CONNECTED ✓" : "TAP TO CONNECT",
+      toStateColor: conn[st.to] ? "#3a7a45" : accent,
+      connectFrom: () => this.toggleConnect(st.from),
+      connectTo: () => this.toggleConnect(st.to),
+      swap: () => this.swap(),
+      goPick: () => this.requestPick(),
+      dirCtaOpacity: "1",
+      dirCtaLabel: transferReady ? "CHOOSE PLAYLISTS →" : "CONNECT & CHOOSE PLAYLISTS →",
+      playlists, playlistTotal: lib.length, selectedCount: selectedIds.length,
+      toggleAll: () => this.toggleAllPlaylists(),
+      toggleAllLabel: allSelected ? "clear all" : "select all",
+      startTransfer: () => this.requestMove(),
+      moveCtaOpacity: selectedIds.length ? "1" : ".45",
+      moveCtaLabel: selectedIds.length ? "MOVE " + selectedIds.length + (selectedIds.length === 1 ? " PLAYLIST →" : " PLAYLISTS →") : "PICK A PLAYLIST",
+      jobs, runDone,
+      runHeadline: runDone ? "★ dubbed ★" : "dubbing…",
+      runSummary: movedTotal + " songs now on " + toP.name + ".",
+      runHasMissed: runMissed.length > 0,
+      moveMore: () => { this.setState({ jobs: null, startedAt: null, retried: false, picked: {}, undone: {}, expanded: null, copied: null, selected: {} }); this.go("tPick"); },
+
+      backVis: st.screen === "landing" ? "hidden" : "visible",
+      stepTag: { landing: "", search: "01 / SEARCH", setlist: "02 / EDIT", result: "03 / DONE", festival: "FESTIVAL", festResult: "DONE", tDirection: "01 / DIRECTION", tPick: "02 / PICK", tRun: "03 / MOVING" }[st.screen] || "",
+      onBack: () => {
+        const b = { search: "landing", setlist: "search", result: "landing", festival: "landing", festResult: "festival", tPick: "tDirection", tRun: "tPick" };
+        this.go(b[st.screen] || "landing");
+      },
+      goLanding: () => this.go("landing"),
+      goSearch: () => this.go("search"),
+      goFestival: () => { if (!st.fest) this.setState({ fest: this.defaultFest() }); this.go("festival"); },
+
+      // search
+      query: st.query, onQuery: e => this.setState({ query: e.target.value }),
+      onQueryKey: e => { if (e.key === "Enter") this.setState({ searched: true }); },
+      doSearch: () => this.setState({ searched: true }),
+      searched: st.searched, results, resultsCount: results.length,
+
+      // setlist
+      artistName: st.artistName, setlistTabs, totalSets: st.sets.length,
+      showWarn: curSet.warn, warnCount: curSet.songs.length,
+      visibleTracks, keptCount: kept.length, totalTime: this.fmt(totalSec),
+      manual: st.manual, onManual: e => this.setState({ manual: e.target.value }),
+      onManualKey: e => { if (e.key === "Enter") this.addManualTrack(); },
+      addManual: () => this.addManualTrack(),
+      makeTape: () => this.requestTape(),
+
+      // result
+      resultCards,
+      resultHeadline: resultCards.length === 2
+        ? res.total + " songs, two places."
+        : (resultCards.length === 1 ? res.per[0].matched + " songs added to " + P[res.per[0].key].name + "." : ""),
+      hasUnmatched: resUnmatched.length > 0,
+
+      // shared resolve panel
+      isRetried: st.retried,
+      fixedRows, missRows,
+      showFixed: fixedRows.length > 0,
+      showMissing: missRows.length > 0,
+      showRetryBtn: !st.retried,
+      doRetry: () => this.doRetry(),
+      missHeader: st.retried
+        ? (missRows.length === 0 ? "ALL " + fixedRows.length + " RECOVERED —" : fixedRows.length + " FIXED · " + missRows.length + " STILL MISSING")
+        : missSource.length + (missSource.length === 1 ? " SONG DIDN'T MAKE IT —" : " SONGS DIDN'T MAKE IT —"),
+      missingLabel: "STILL MISSING — TAP TO PICK A VERSION",
+      retryLabel: "RETRY THESE →",
+      spotifyUrl: "https://open.spotify.com/playlist/demo",
+      makeAnother: () => { this.setState({ query: "", searched: false, festSearched: false, fest: null, festResult: null }); this.go("landing"); },
+
+      // festival
+      festQuery: st.festQuery, onFestQuery: e => this.setState({ festQuery: e.target.value }),
+      onFestKey: e => { if (e.key === "Enter") this.doFestSearch(); },
+      doFestSearch: () => this.doFestSearch(), festSearched: st.festSearched,
+      festName: fest.name, festDate: fest.date, festLoc: fest.loc,
+      festArtists, festIncludedCount, festTotal: fest.artists.length,
+      festAdd: st.festAdd, onFestAdd: e => this.setState({ festAdd: e.target.value }),
+      onFestAddKey: e => { if (e.key === "Enter") this.addFestArtist(); },
+      addFestArtist: () => this.addFestArtist(),
+      setMerged: () => this.setState({ festMode: "merged" }), setPerArtist: () => this.setState({ festMode: "per_artist" }),
+      festMode: st.festMode,
+      mergedBg: m.bg, mergedFg: m.fg, mergedSub: m.sub, mergedShadow: m.shadow,
+      perBg: p.bg, perFg: p.fg, perSub: p.sub, perShadow: p.shadow,
+      createFest: () => this.createFest(),
+      festCtaLabel: merged ? "MAKE ONE BIG TAPE →" : "MAKE " + festIncludedCount + " TAPES →",
+
+      // festival result
+      festResultHeadline: fr.mode === "merged" ? "your festival tape is ready" : "your tapes are ready",
+      festIsMerged: fr.mode === "merged", festIsPer: fr.mode === "per_artist",
+      festMergedTracks, festMergedArtists: fr.withData.length,
+      festPerList, festHasSkipped: fr.skipped.length > 0, festSkipped: fr.skipped
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -2,13 +2,15 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  clearSessionId,
-  createArtistPlaylist,
+  createArtistPlaylists,
   getSetlists,
+  serviceLabel,
+  type MusicService,
   type Setlist,
   type Track,
 } from '../api/client'
 import TrackList from '../components/TrackList.vue'
+import { useProviderConnections } from '../composables/useProviderConnections'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,9 +24,19 @@ const error = ref('')
 const loading = ref(false)
 const shortWarning = ref(false)
 const creating = ref(false)
+const alsoCreate = ref(false)
+const primaryService = ref<MusicService>('spotify')
+const providers = useProviderConnections()
 
 const artistRef = (route.query.ref as string) || ''
 const artistName = (route.query.name as string) || ''
+
+const otherService = computed<MusicService>(() => (primaryService.value === 'spotify' ? 'apple_music' : 'spotify'))
+const targetServices = computed<MusicService[]>(() =>
+  alsoCreate.value ? [primaryService.value, otherService.value] : [primaryService.value],
+)
+const missingTargets = computed(() => providers.missingServices(targetServices.value))
+const makeLabel = computed(() => (alsoCreate.value ? 'MAKE BOTH TAPES →' : 'MAKE THE TAPE →'))
 
 onMounted(async () => {
   loading.value = true
@@ -74,19 +86,23 @@ function formatLocation(s: Setlist) {
 }
 
 async function createPlaylist() {
+  if (missingTargets.value.length) {
+    error.value = `Connect ${missingTargets.value.map(serviceLabel).join(' and ')} before making this tape.`
+    return
+  }
   creating.value = true
   error.value = ''
   try {
     const current = setlists.value[selectedIdx.value]
     const eventDate = current ? current.date : new Date().toISOString().slice(0, 10)
-    const result = await createArtistPlaylist({
+    const result = await createArtistPlaylists({
       artist_ref: artistRef,
       artist_name: artistName,
       setlist_index: selectedIdx.value,
       event_date: eventDate,
       tracks: keptTracks.value,
+      target_services: targetServices.value,
     })
-    clearSessionId()
     router.push({ path: '/result', state: { result: JSON.parse(JSON.stringify(result)) } })
     sessionStorage.setItem('gigtape_last_result', JSON.stringify(result))
   } catch (e) {
@@ -147,8 +163,21 @@ async function createPlaylist() {
       </div>
 
       <button class="gt-btn gt-btn--block gt-create-btn" type="button" :disabled="creating || keptCount === 0" @click="createPlaylist">
-        {{ creating ? 'CREATING…' : 'MAKE THE TAPE →' }}
+        {{ creating ? 'CREATING…' : makeLabel }}
       </button>
+      <div class="gt-also-row" role="group" aria-label="Playlist destinations">
+        <label>
+          <span>Primary</span>
+          <select v-model="primaryService" class="gt-select">
+            <option value="spotify">Spotify</option>
+            <option value="apple_music">Apple Music</option>
+          </select>
+        </label>
+        <label class="gt-check-row">
+          <input v-model="alsoCreate" type="checkbox" />
+          <span>also create it on {{ serviceLabel(otherService) }}</span>
+        </label>
+      </div>
       <p class="gt-attribution gt-center gt-bottom-caption">SETLIST DATA PROVIDED BY SETLIST.FM</p>
     </template>
 
@@ -169,8 +198,21 @@ async function createPlaylist() {
         <span>SIDE A</span>
       </div>
       <button class="gt-btn gt-btn--block gt-create-btn" type="button" :disabled="creating || keptCount === 0" @click="createPlaylist">
-        {{ creating ? 'CREATING…' : 'MAKE THE TAPE →' }}
+        {{ creating ? 'CREATING…' : makeLabel }}
       </button>
+      <div class="gt-also-row" role="group" aria-label="Playlist destinations">
+        <label>
+          <span>Primary</span>
+          <select v-model="primaryService" class="gt-select">
+            <option value="spotify">Spotify</option>
+            <option value="apple_music">Apple Music</option>
+          </select>
+        </label>
+        <label class="gt-check-row">
+          <input v-model="alsoCreate" type="checkbox" />
+          <span>also create it on {{ serviceLabel(otherService) }}</span>
+        </label>
+      </div>
     </template>
   </section>
 </template>

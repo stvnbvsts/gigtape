@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  clearSessionId,
-  createFestivalPlaylist,
+  createFestivalPlaylists,
+  serviceLabel,
   type FestivalArtistEntry,
-  type FestivalResultEntry,
+  type MusicService,
+  type ProviderPlaylistResult,
 } from '../api/client'
+import { useProviderConnections } from '../composables/useProviderConnections'
 
 interface LineupRow extends FestivalArtistEntry {
   hasSetlist: boolean
@@ -24,6 +26,15 @@ const state = ref<FestivalState | null>(null)
 const mode = ref<'merged' | 'per_artist'>('merged')
 const creating = ref(false)
 const error = ref('')
+const primaryService = ref<MusicService>('spotify')
+const alsoCreate = ref(false)
+const providers = useProviderConnections()
+
+const otherService = computed<MusicService>(() => (primaryService.value === 'spotify' ? 'apple_music' : 'spotify'))
+const targetServices = computed<MusicService[]>(() =>
+  alsoCreate.value ? [primaryService.value, otherService.value] : [primaryService.value],
+)
+const missingTargets = computed(() => providers.missingServices(targetServices.value))
 
 onMounted(() => {
   const raw = sessionStorage.getItem('gigtape_festival_state')
@@ -36,10 +47,14 @@ onMounted(() => {
 
 async function submit() {
   if (!state.value) return
+  if (missingTargets.value.length) {
+    error.value = `Connect ${missingTargets.value.map(serviceLabel).join(' and ')} before making festival tapes.`
+    return
+  }
   creating.value = true
   error.value = ''
   try {
-    const res = await createFestivalPlaylist({
+    const res = await createFestivalPlaylists({
       event_name: state.value.event_name,
       event_date: state.value.event_date,
       mode: mode.value,
@@ -49,16 +64,16 @@ async function submit() {
         include: r.include,
         tracks: r.tracks,
       })),
+      target_services: targetServices.value,
     })
     sessionStorage.setItem(
       'gigtape_festival_results',
-      JSON.stringify(res.results as FestivalResultEntry[]),
+      JSON.stringify(res.results as ProviderPlaylistResult[]),
     )
     sessionStorage.setItem(
       'gigtape_festival_result_meta',
       JSON.stringify({ event_name: state.value.event_name, mode: mode.value }),
     )
-    clearSessionId()
     router.push('/festival/result')
   } catch (e) {
     error.value = (e as Error).message
@@ -93,6 +108,20 @@ async function submit() {
         <span class="gt-mode__title">A TAPE EACH</span>
         <span class="gt-mode__sub">one per artist</span>
       </button>
+    </div>
+
+    <div class="gt-also-row" role="group" aria-label="Festival playlist destinations">
+      <label>
+        <span>Primary</span>
+        <select v-model="primaryService" class="gt-select">
+          <option value="spotify">Spotify</option>
+          <option value="apple_music">Apple Music</option>
+        </select>
+      </label>
+      <label class="gt-check-row">
+        <input v-model="alsoCreate" type="checkbox" />
+        <span>also create it on {{ serviceLabel(otherService) }}</span>
+      </label>
     </div>
 
     <button class="gt-btn gt-btn--block gt-create-btn" type="button" :disabled="creating" @click="submit">

@@ -46,5 +46,20 @@ func (u *CreatePlaylistFromArtist) Execute(ctx context.Context, artistName strin
 	if result.SkippedArtists == nil {
 		result.SkippedArtists = []string{}
 	}
+	if result.RecoveredTracks == nil {
+		result.RecoveredTracks = []domain.RecoveredTrack{}
+	}
+	if result.UnresolvedTracks == nil {
+		result.UnresolvedTracks = []string{}
+	}
+	if result.Status == "" {
+		if result.PlaylistURL == "" && err != nil {
+			result.Status = domain.PlaylistResultStatusFailed
+		} else if len(result.UnmatchedTracks) > 0 {
+			result.Status = domain.PlaylistResultStatusPartial
+		} else {
+			result.Status = domain.PlaylistResultStatusCompleted
+		}
+	}
 	return result, err
 }

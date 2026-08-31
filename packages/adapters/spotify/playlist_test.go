@@ -193,3 +193,28 @@ func TestPlaylistDestination_BatchesTracksAbove100(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []int{100, 100, 5}, batchSizes)
 }
+
+func TestPlaylistDestinationAppendTracks(t *testing.T) {
+	mux := newMux()
+	mux.handle("POST /playlists/pl-1/items", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			URIs []string `json:"uris"`
+		}
+		require.NoError(t, json.NewDecoder(r.Body).Decode(&body))
+		assert.Equal(t, []string{"spotify:track:one", "spotify:track:two"}, body.URIs)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"snapshot_id":"s"}`))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	withTestBase(t, srv)
+
+	dest := NewPlaylistDestination(http.DefaultClient, "u")
+	err := dest.AppendTracks(context.Background(), "pl-1", []domain.RecoveredTrack{
+		{ProviderURI: "spotify:track:one"},
+		{ProviderURI: "spotify:track:two"},
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, mux.callCount("POST /playlists/pl-1/items"))
+}

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { consumeOAuthError, getAuthUrl } from '../api/client'
+import { consumeOAuthError } from '../api/client'
+import { useProviderConnections } from '../composables/useProviderConnections'
 
 const router = useRouter()
-const authUrl = ref('')
 const error = ref('')
 const oauthBanner = ref('')
 const connecting = ref(false)
+const connectingApple = ref(false)
+const providers = useProviderConnections()
 
 onMounted(() => {
   const code = consumeOAuthError()
@@ -17,9 +19,6 @@ onMounted(() => {
         ? 'We could not retrieve your Spotify profile. Please try again.'
         : 'OAuth handshake failed. Please try connecting your Spotify account again.'
   }
-  getAuthUrl()
-    .then((r) => (authUrl.value = r.auth_url))
-    .catch(() => {})
 })
 
 // Mobile Safari aborts in-flight fetches started by overlapping taps, which
@@ -28,24 +27,27 @@ onMounted(() => {
 // network blip on the live (non-prefetched) path.
 async function connectSpotify() {
   oauthBanner.value = ''
-  if (authUrl.value) {
-    window.location.href = authUrl.value
-    return
-  }
   if (connecting.value) return
   connecting.value = true
   try {
-    let auth_url: string
-    try {
-      ;({ auth_url } = await getAuthUrl())
-    } catch {
-      ;({ auth_url } = await getAuthUrl())
-    }
-    window.location.href = auth_url
+    await providers.connectSpotify('/')
   } catch (e) {
     error.value = (e as Error).message
   } finally {
     connecting.value = false
+  }
+}
+
+async function connectApple() {
+  oauthBanner.value = ''
+  if (connectingApple.value) return
+  connectingApple.value = true
+  try {
+    await providers.connectApple()
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    connectingApple.value = false
   }
 }
 </script>
@@ -71,17 +73,47 @@ async function connectSpotify() {
 
     <h1 class="gt-h1 gt-landing-title">Make the tape<br />before the show.</h1>
     <p class="gt-sub">
-      Turn any band's live setlist into a Spotify playlist — a mixtape for the gig you're about
-      to see. ♪
+      Turn any band's live setlist into a playlist — Spotify, Apple Music, or both. ♪
     </p>
 
-    <button class="gt-btn gt-connect-btn" type="button" :disabled="connecting" @click="connectSpotify">
-      <span class="gt-spotify-dot"></span>
-      Connect Spotify
+    <button class="gt-btn gt-hero-action" type="button" @click="router.push('/search')">
+      Find a show →
     </button>
 
     <button class="gt-link gt-link--hand gt-plain-link gt-festival-link" type="button" @click="router.push('/festival')">
       Going to a festival? Make the whole lineup →
+    </button>
+
+    <div class="gt-provider-strip">
+      <div class="gt-provider-strip__head">
+        <span>WHERE YOUR TAPES GO</span>
+        <span>{{ providers.connectedCount.value ? `${providers.connectedCount.value} CONNECTED` : 'NONE CONNECTED' }}</span>
+      </div>
+      <button
+        class="gt-provider-row gt-provider-row--spotify"
+        type="button"
+        :disabled="connecting || providers.hasSpotify.value"
+        @click="connectSpotify"
+      >
+        <span>Spotify</span>
+        <span>{{ providers.hasSpotify.value ? 'CONNECTED ✓' : 'TAP TO CONNECT' }}</span>
+      </button>
+      <button
+        class="gt-provider-row gt-provider-row--apple"
+        type="button"
+        :disabled="connectingApple || providers.hasAppleMusic.value"
+        @click="connectApple"
+      >
+        <span>Apple Music</span>
+        <span>{{ providers.hasAppleMusic.value ? 'CONNECTED ✓' : 'TAP TO CONNECT' }}</span>
+      </button>
+      <p class="gt-provider-hint">
+        {{ providers.connectedCount.value ? 'Connected. Tapes can be written there.' : "You don't have to connect now. We'll ask when the tape is ready." }}
+      </p>
+    </div>
+
+    <button class="gt-link gt-link--hand gt-plain-link gt-festival-link" type="button" @click="router.push('/transfer')">
+      Dub playlists between services →
     </button>
 
     <div class="gt-footer-note">
